@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Book List</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    
+    <style>
+        .book-card {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            height: 100%; 
+        }
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        .card-img-top {
+            width: 150px;
+            height: 200px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="bg-dark text-white p-4 mb-4">
+        <div class="container">
+            <h1 class="display-4">Bookstore Catalog</h1>
+            <p class="lead">Explore our dynamically generated list of featured books.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="book-list-row" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+            </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHzQ" crossorigin="anonymous"></script>
+
+    <script>
+        // 1. Book Data
+        const bookData = [
+            { title: "The Martian Chronicles", author: "Ray Bradbury", genre: "Science Fiction", price: 12.99, coverUrl: "https://via.placeholder.com/150x200?text=Sci-Fi" },
+            { title: "Pride and Prejudice", author: "Jane Austen", genre: "Classic", price: 9.50, coverUrl: "https://via.placeholder.com/150x200?text=Classic" },
+            { title: "Educated", author: "Tara Westover", genre: "Memoir", price: 15.00, coverUrl: "https://via.placeholder.com/150x200?text=Memoir" },
+            { title: "Sapiens: A Brief History of Humankind", author: "Yuval Noah Harari", genre: "Non-Fiction", price: 18.75, coverUrl: "https://via.placeholder.com/150x200?text=History" },
+            { title: "The Silent Patient", author: "Alex Michaelides", genre: "Thriller", price: 11.20, coverUrl: "https://via.placeholder.com/150x200?text=Thriller" },
+            { title: "Where the Crawdads Sing", author: "Delia Owens", genre: "Novel", price: 14.99, coverUrl: "https://via.placeholder.com/150x200?text=Novel" }
+        ];
+
+        // 2. Function to generate the HTML for a single book card
+        function createBookCardHTML(book) {
+            return `
+                <div class="col">
+                    <div class="card h-100 book-card border-0">
+                        <img src="${book.coverUrl}" class="card-img-top mx-auto mt-3" alt="Cover of ${book.title}">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title text-primary fw-bold">${book.title}</h5>
+                            <p class="card-text mb-1">
+                                <small class="text-muted">By: ${book.author}</small><br>
+                                <span class="badge bg-secondary">${book.genre}</span>
+                            </p>
+                            <p class="mt-auto fs-4 text-success fw-bolder mb-2">$${book.price.toFixed(2)}</p>
+                            <button class="btn btn-dark w-100 mt-2">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 3. Function to render the entire book list
+        function renderBookList() {
+            // DOM Manipulation: Get the container element
+            const listContainer = document.getElementById('book-list-row');
+            
+            if (!listContainer) {
+                // This error message is useful for debugging
+                console.error("The book list container element was not found (ID: 'book-list-row').");
+                return;
+            }
+
+            let allCardsHTML = '';
+            
+            // JS Loop: Iterate through the data
+            for (let i = 0; i < bookData.length; i++) {
+                allCardsHTML += createBookCardHTML(bookData[i]);
+            }
+
+            // DOM Manipulation: Insert the combined HTML into the container
+            listContainer.innerHTML = allCardsHTML;
+        }
+
+        // IMPORTANT FIX: Wait for the entire DOM (HTML structure) to load 
+        // before executing the function that searches for and updates elements.
+        document.addEventListener('DOMContentLoaded', renderBookList);
+    </script>
+</body>
+</html>

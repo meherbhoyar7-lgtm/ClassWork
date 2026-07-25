@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroBot - Hardware Diagnostics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0F172A;
+      color: #E5E7EB;
+    }
+    .space-grotesk { font-family: 'Space Grotesk', sans-serif; }
+    .jetbrains-mono { font-family: 'JetBrains Mono', monospace; }
+    .panel {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(168, 85, 247, 0.15);
+      border-radius: 12px;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-fill-green { height: 100%; background: #10B981; transition: width 0.5s ease; }
+    .progress-fill-orange { height: 100%; background: #F59E0B; transition: width 0.5s ease; }
+    .progress-fill-red { height: 100%; background: #EF4444; transition: width 0.5s ease; }
+  </style>
+</head>
+
+<body>
+  <header class="bg-slate-900/80 border-b border-purple-500/10 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-400 to-fuchsia-600 flex items-center justify-center">
+          <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="space-grotesk text-xl font-bold text-white">Hardware Diagnostics</h1>
+          <p class="text-xs text-gray-400 jetbrains-mono">IOT SENSOR TELEMETRY</p>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="window.location.href='/dashboard'" class="px-4 py-2 rounded-lg text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700">← Back to Dashboard</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8">
+    <!-- Risk Assessment Section -->
+    <div class="mb-8 p-6 rounded-2xl border border-amber-500/20 bg-amber-500/5">
+      <h2 class="text-lg font-bold text-amber-400 flex items-center gap-2 mb-5">
+        <i data-lucide="shield-alert" class="w-5 h-5"></i> Bayesian Risk Assessment
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Score & Bar -->
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-sm text-gray-400">Overall Risk Score</span>
+            <span id="riskScore" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">SAFE</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-4">
+            <div id="riskProgress" class="h-full bg-gradient-to-r from-emerald-500 to-amber-500 transition-all duration-500" style="width:0%"></div>
+          </div>
+          <!-- Bayesian Nodes -->
+          <div class="flex justify-between items-center mt-4 text-[10px] font-mono text-gray-400 text-center relative">
+            <div class="absolute top-3 left-6 right-6 h-px bg-slate-700 -z-10"></div>
+            <div class="flex flex-col items-center gap-1" id="bnWeatherNode">
+              <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700 text-lg shadow-lg" id="bnWeatherIcon">🌤️</div>
+              <span>Weather</span>
+            </div>
+            <div class="flex flex-col items-center gap-1" id="bnSoilNode">
+              <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700 text-lg shadow-lg" id="bnSoilIcon">🌱</div>
+              <span>Soil</span>
+            </div>
+            <div class="flex flex-col items-center gap-1" id="bnTerrainNode">
+              <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700 text-lg shadow-lg" id="bnTerrainIcon">⛰️</div>
+              <span>Terrain</span>
+            </div>
+            <div class="flex flex-col items-center gap-1" id="bnStressNode">
+              <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700 text-lg shadow-lg" id="bnStressIcon">⚙️</div>
+              <span>Stress</span>
+            </div>
+          </div>
+        </div>
+        <!-- Risk Breakdown -->
+        <div class="space-y-3 text-sm border-l border-slate-700 pl-6">
+          <div class="flex justify-between"><span class="text-gray-500">Weather Risk</span><span id="bayesWeather" class="text-emerald-400 font-mono">--</span></div>
+          <div class="flex justify-between"><span class="text-gray-500">Soil Condition</span><span id="bayesSoil" class="text-emerald-400 font-mono">--</span></div>
+          <div class="flex justify-between"><span class="text-gray-500">Terrain Risk</span><span id="bayesTerrain" class="text-emerald-400 font-mono">--</span></div>
+          <div class="flex justify-between"><span class="text-gray-500">Equipment Stress</span><span id="bayesEquip" class="text-emerald-400 font-mono">--</span></div>
+          <div id="bayesAdvice" class="mt-3 bg-amber-500/10 border border-amber-500/20 rounded-lg p-3 text-xs text-amber-200">
+            Run a mission on the Dashboard to generate risk data.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fleet Diagnostics -->
+    <div id="diagnosticsContainer">
+      <!-- Content injected via JS -->
+      <div class="text-center text-gray-500 py-12">Loading fleet telemetry...</div>
+    </div>
+  </main>
+
+  <script>
+    if (window.lucide) lucide.createIcons();
+
+    function getHealthClass(val, isWear=false) {
+      if (isWear) {
+        if (val > 80) return 'progress-fill-red';
+        if (val > 40) return 'progress-fill-orange';
+        return 'progress-fill-green';
+      } else {
+        if (val < 20) return 'progress-fill-red';
+        if (val < 50) return 'progress-fill-orange';
+        return 'progress-fill-green';
+      }
+    }
+
+    
+    async function loadRiskAssessment() {
+      try {
+        const res = await fetch('/api/state');
+        const state = await res.json();
+        if (state.bayesian) {
+          const b = state.bayesian;
+          document.getElementById("riskProgress").style.width = Math.min(100, b.risk_score) + "%";
+          const safety = b.route_safety.map.toUpperCase();
+          document.getElementById("riskScore").innerText = safety;
+          
+          if (safety === "SAFE") {
+            document.getElementById("riskScore").className = "px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+          } else if (safety === "CAUTION") {
+            document.getElementById("riskScore").className = "px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30";
+          } else {
+            document.getElementById("riskScore").className = "px-2 py-0.5 rounded-full text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/30";
+          }
+
+          document.getElementById("bayesWeather").innerText = b.weather.toUpperCase();
+          document.getElementById("bayesSoil").innerText = b.soil_wetness.map.toUpperCase();
+          document.getElementById("bayesTerrain").innerText = b.terrain_risk.map.toUpperCase();
+          document.getElementById("bayesEquip").innerText = b.equipment_stress.map.toUpperCase();
+          document.getElementById("bayesAdvice").innerText = b.advice;
+
+          // Update Bayesian Network Flow Visuals
+          const wIcon = b.weather === 'rainy' ? '🌧️' : (b.weather === 'dry' ? '☀️' : '🌥️');
+          const wColor = b.weather === 'rainy' ? '#3b82f6' : (b.weather === 'dry' ? '#f59e0b' : '#9ca3af');
+          document.getElementById("bnWeatherIcon").innerText = wIcon;
+          document.getElementById("bnWeatherIcon").style.borderColor = wColor;
+          document.getElementById("bnWeatherNode").style.color = wColor;
+
+          const sColor = b.soil_wetness.map === 'saturated' ? '#3b82f6' : (b.soil_wetness.map === 'dry' ? '#f59e0b' : '#10b981');
+          document.getElementById("bnSoilIcon").style.borderColor = sColor;
+          document.getElementById("bnSoilNode").style.color = sColor;
+
+          const tColor = b.terrain_risk.map === 'high' ? '#ef4444' : (b.terrain_risk.map === 'medium' ? '#f59e0b' : '#10b981');
+          document.getElementById("bnTerrainIcon").style.borderColor = tColor;
+          document.getElementById("bnTerrainNode").style.color = tColor;
+
+          const eColor = b.equipment_stress.map === 'high' ? '#ef4444' : (b.equipment_stress.map === 'moderate' ? '#f59e0b' : '#10b981');
+          document.getElementById("bnStressIcon").style.borderColor = eColor;
+          document.getElementById("bnStressNode").style.color = eColor;
+        }
+      } catch (e) {
+        console.error("Failed to load risk assessment:", e);
+      }
+    }
+
+    async function loadDiagnostics() {
+      try {
+        const res = await fetch('/api/diagnostics');
+        const fleet = await res.json();
+        
+        const container = document.getElementById('diagnosticsContainer');
+        container.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">` + 
+          Object.entries(fleet).map(([id, bot]) => `
+            <div class="panel p-6 border-t-4 ${bot.type === 'aerial' ? 'border-t-blue-500' : 'border-t-emerald-500'}">
+              <div class="flex justify-between items-start mb-6">
+                <div class="flex items-center gap-3">
+                  <div class="text-4xl filter drop-shadow-md">${bot.emoji}</div>
+                  <div>
+                    <h2 class="text-lg font-bold text-white uppercase tracking-wider space-grotesk">${id.replace('_', ' ')}</h2>
+                    <span class="text-xs text-gray-400 jetbrains-mono">${bot.type.toUpperCase()} UNIT</span>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs text-gray-500 block">Current Location</span>
+                  <span class="text-sm font-mono text-emerald-400">[${bot.pos[0]}, ${bot.pos[1]}]</span>
+                </div>
+              </div>
+
+              <div class="space-y-5">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-gray-300">Battery Level</span>
+                    <span class="jetbrains-mono ${bot.battery < 20 ? 'text-red-400' : 'text-emerald-400'}">${bot.battery.toFixed(1)}%</span>
+                  </div>
+                  <div class="progress-bar-bg">
+                    <div class="${getHealthClass(bot.battery)}" style="width: ${bot.battery}%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-gray-300">Hardware Wear / Motor Stress</span>
+                    <span class="jetbrains-mono ${bot.wear > 80 ? 'text-red-400' : 'text-amber-400'}">${bot.wear.toFixed(1)}%</span>
+                  </div>
+                  <div class="progress-bar-bg">
+                    <div class="${getHealthClass(bot.wear, true)}" style="width: ${bot.wear}%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join('') + `</div>`;
+
+      } catch(e) {
+        document.getElementById('diagnosticsContainer').innerHTML = `<div class="text-red-400 text-center py-12">Error loading diagnostics: ${e.message}</div>`;
+      }
+    }
+
+    // Auto-refresh every 2 seconds
+    loadDiagnostics();
+    setInterval(loadDiagnostics, 2000);
+    loadRiskAssessment();
+    setInterval(loadRiskAssessment, 2000);
+  </script>
+</body>
+</html>

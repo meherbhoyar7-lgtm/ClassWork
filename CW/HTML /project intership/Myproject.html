@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>InternshipHub - Complete</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+    <!-- Splash -->
+    <div id="splash" class="page active">
+        <section class="splash-hero">
+            <h1>✨ Welcome to InternshipHub</h1>
+            <p>Your gateway to verified internships across India. Connect, apply, and grow your career.</p>
+            <button id="btnStart">Go to Dashboard ➡️</button>
+        </section>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="page">
+        <header>
+            <h2 class="logo">InternshipHub</h2>
+            <nav>
+                <button id="btnLogin" class="nav-btn">👋 Login</button>
+                <button id="btnRegister" class="nav-btn">📝 Register</button>
+                <button id="profileBtn" class="nav-btn primary">👤 Profile</button>
+            </nav>
+        </header>
+
+        <section class="search-bar">
+            <input type="text" id="keyword" placeholder="Keyword (e.g., React, Marketing)" />
+            <input type="text" id="location" placeholder="Location or Remote" />
+            <button id="btnSearch">🔍 Search</button>
+        </section>
+
+        <section class="filters-section">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <h4>📍 Location</h4>
+                    <label><input type="checkbox" id="filterRemote" /> Remote</label>
+                    <label><input type="checkbox" id="filterBangalore" /> Bangalore</label>
+                    <label><input type="checkbox" id="filterMumbai" /> Mumbai</label>
+                    <label><input type="checkbox" id="filterDelhi" /> Delhi</label>
+                </div>
+                
+                <div class="filter-group">
+                    <h4>💰 Stipend</h4>
+                    <label><input type="checkbox" id="filterStipend10k" /> ₹10k+</label>
+                    <label><input type="checkbox" id="filterStipend20k" /> ₹20k+</label>
+                    <label><input type="checkbox" id="filterUnpaid" /> Unpaid (PPO)</label>
+                </div>
+                
+                <div class="filter-group">
+                    <h4>🏷️ Category</h4>
+                    <label><input type="checkbox" id="filterSoftware" /> Software</label>
+                    <label><input type="checkbox" id="filterMarketing" /> Marketing</label>
+                    <label><input type="checkbox" id="filterFinance" /> Finance</label>
+                    <label><input type="checkbox" id="filterDesign" /> Design</label>
+                </div>
+                
+                <div class="filter-group">
+                    <h4>⏱️ Duration</h4>
+                    <label><input type="radio" name="duration" id="durationShort" value="short" /> 1-3 Months</label>
+                    <label><input type="radio" name="duration" id="durationMedium" value="medium" /> 4-6 Months</label>
+                    <label><input type="radio" name="duration" id="durationLong" value="long" /> 7+ Months</label>
+                </div>
+            </div>
+            <button id="btnClearFilters" class="btn-clear">🧹 Clear All Filters</button>
+        </section>
+
+        <section id="internshipList" class="internship-list"></section>
+        <div id="resultsCount" class="results-count"></div>
+
+        <footer>&copy; 2025 InternshipHub - Fully functional with auth & advanced filters</footer>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span id="modalClose" class="close-btn">&times;</span>
+            
+            <div class="tab-nav">
+                <button class="tab-btn active" data-tab="login">👋 Login</button>
+                <button class="tab-btn" data-tab="register">📝 Register</button>
+            </div>
+            
+            <div id="loginTab" class="tab-content active">
+                <h3>Sign In to Your Account</h3>
+                <form id="loginForm">
+                    <input type="email" id="loginEmail" placeholder="Email Address" required />
+                    <input type="password" id="loginPassword" placeholder="Password" required minlength="6" />
+                    <button type="submit" class="btn-primary full-width">🚀 Login</button>
+                </form>
+                <p class="auth-message" id="loginMessage"></p>
+            </div>
+            
+            <div id="registerTab" class="tab-content">
+                <h3>Create New Account</h3>
+                <form id="registerForm">
+                    <input type="text" id="regName" placeholder="Full Name" required />
+                    <input type="email" id="regEmail" placeholder="Email Address" required />
+                    <input type="password" id="regPassword" placeholder="Password (min 6 chars)" required minlength="6" />
+                    <input type="tel" id="regPhone" placeholder="Phone (optional)" />
+                    <button type="submit" class="btn-primary full-width">✅ Register</button>
+                </form>
+                <p class="auth-message" id="registerMessage"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="profileClose">&times;</span>
+            <h3>👤 User Profile</h3>
+            <p id="profileInfo">Please login to view your profile</p>
+            <button class="btn-primary" id="profileCloseBtn">Close</button>
+        </div>
+    </div>
+
+    <!-- Internship Details Modal -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content large">
+            <span class="close-btn" id="detailsClose">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Apply Modal -->
+    <div id="applyModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="applyClose">&times;</span>
+            <h2>Apply for Internship</h2>
+
+            <form id="applyForm">
+                <div class="form-group">
+                    <label>Internship Role</label>
+                    <input type="text" id="applyRole" disabled />
+                </div>
+
+                <div class="form-group">
+                    <label>Your Full Name</label>
+                    <input type="text" id="applyName" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Your Email</label>
+                    <input type="email" id="applyEmail" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Upload Resume (PDF only)</label>
+                    <input type="file" id="applyResume" accept="application/pdf" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Why should we select you?</label>
+                    <textarea id="applyReason" rows="4" required></textarea>
+                </div>
+
+                <button class="btn-primary" type="submit">Submit Application</button>
+
+                <p id="applyMessage" class="auth-message"></p>
+            </form>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+</body>
+</html>

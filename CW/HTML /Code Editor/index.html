@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Neon Chaos Editor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- CodeMirror 5 core + modes + themes -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-palenight.min.css">
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/eclipse.min.css">
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/monokai.min.css">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+</head>
+
+<body class="theme-neon">
+  <div class="bg-orbit"></div>
+  <div class="bg-orbit orbit-2"></div>
+
+  <header class="topbar">
+    <div class="branding">
+      <span class="logo-orb"></span>
+      <h1>Neon<span>Chaos</span> Editor ⚡</h1>
+      <span class="badge">MULTI THEME</span>
+    </div>
+
+    <div class="top-controls">
+      <div class="toggle-group">
+        <button id="theme-toggle" class="chip">Toggle Light/Dark</button>
+        <button id="crazy-toggle" class="chip">Crazy Mode</button>
+      </div>
+
+      <div class="status-group">
+        <label class="switch">
+          <input type="checkbox" id="autorun">
+          <span class="slider"></span>
+        </label>
+        <span class="status-label">Auto Run (new tab)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left rail -->
+    <aside class="sidebar">
+      <div class="tabs-vertical">
+        <button class="tab-vertical active" data-file="html">HTML</button>
+        <button class="tab-vertical" data-file="css">CSS</button>
+        <button class="tab-vertical" data-file="js">JS</button>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button id="run" class="pill-btn primary-pill">Run ▶</button>
+        <button id="open-console" class="pill-btn">Console</button>
+      </div>
+    </aside>
+
+    <!-- Full-screen editor -->
+    <section class="editor-layout">
+      <section class="editor-shell">
+        <div class="editor-toolbar">
+          <div class="editor-meta">
+            <span class="dot red"></span>
+            <span class="dot amber"></span>
+            <span class="dot green"></span>
+            <span class="filename" id="filename-label">index.html</span>
+          </div>
+
+          <div class="editor-actions">
+            <select id="cm-theme-select" class="select">
+              <option value="default">Default</option>
+              <option value="eclipse">Light</option>
+              <option value="dracula" selected>Dark</option>
+              <option value="material-palenight">Palenight</option>
+              <option value="monokai">Crazy (syntax)</option>
+            </select>
+
+            <select id="font-size" class="select">
+              <option value="13">13px</option>
+              <option value="14" selected>14px</option>
+              <option value="15">15px</option>
+              <option value="16">16px</option>
+              <option value="18">18px</option>
+            </select>
+
+            <button id="format" class="btn ghost">Beautify</button>
+            <button id="lint" class="btn ghost">Lint</button>
+          </div>
+        </div>
+
+        <div id="editor" class="editor-pane"></div>
+
+        <div class="editor-footer">
+          <span id="cursor-pos">Ln 1, Col 1</span>
+          <span id="file-size">0 chars</span>
+          <span id="mode-label">HTML</span>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

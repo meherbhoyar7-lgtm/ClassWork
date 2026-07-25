@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>
+      java Script functions 
+    </title>
+  </head>
+  <body>
+    <script>
+      //return true if a is euqal to b
+      function isBigger(a,b) 
+      {
+        return a === b 
+      }
+      console.log("Normal function output : " + isBigger(5,'5'));
+      console.log("Normal function output : " + isBigger(5,5));
+      // Aroow function version of isEquals
+      const isBiggerArrow = (a,b) => a === b;
+      console.log("Arrow function output : " + isBiggerArrow(5,'5'));
+      console.log("Arrow function output : " + isBiggerArrow(5,5));
+      //Fucntions expression version of isEquals
+      const isBiggerExpression = function(a,b) 
+      {
+        return a == b ;
+      }
+      console.log("Function expression output : " + isBiggerExpression(5,'5'));
+      console.log("Function expression output : " + isBiggerExpression(5,5));
+    </script>
+  </body>
+</html>

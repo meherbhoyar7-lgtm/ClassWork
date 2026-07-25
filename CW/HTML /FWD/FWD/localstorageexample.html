@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>LocalStorage Example</title>
+  </head>
+  <body>
+    <h2>Load and Store the data</h2>
+    <label for="">UserName</label>
+    <input type="text" id="username" placeholder="Enter the UserName" />
+    <label for="">Password</label>
+    <input type="password" id="password" placeholder="Enter the Password" />
+    <button onclick="storeData()">Store Data</button>
+    <table>
+      <caption>
+        List of Users
+      </caption>
+      <thead>
+        <tr>
+          <th>UserName</th>
+          <th>Password</th>
+        </tr>
+      </thead>
+      <tbody id="userTableBody"></tbody>
+    </table>
+    <script>
+        window.onload = function() {
+            loadData();
+        };
+        function storeData() {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            if (username && password) {
+                let users = JSON.parse(localStorage.getItem("users")) || [];
+                users.push({ username, password });
+                localStorage.setItem("users", JSON.stringify(users));
+                loadData();
+                document.getElementById("username").value = "";
+                document.getElementById("password").value = "";
+            } else {
+                alert("Please enter both username and password.");
+            }
+        }
+        function loadData() {
+            const userTableBody = document.getElementById("userTableBody");
+            userTableBody.innerHTML = "";
+            const users = JSON.parse(localStorage.getItem("users")) || [];
+            users.forEach(user => {
+                document.getElementById("userTableBody").innerHTML += `
+                    <tr>
+                        <td>${user.username}</td>
+                        <td>${user.password}</td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+  </body>
+</html>

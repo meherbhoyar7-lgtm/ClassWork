@@ -1,0 +1,22 @@
+calculator.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Calculator</title>
+  </head>   
+<body>
+    <div class="result"></div>
+    <script type="module">
+        import { add, subtract, multiply, divide } from './calculator.js';
+        const resultDiv = document.querySelector('.result');
+        const a = 10;   
+        const b = 5;
+        resultDiv.innerHTML += `<p>${a} + ${b} = ${add(a, b)}</p>`;
+        resultDiv.innerHTML += `<p>${a} - ${b} = ${subtract(a, b)}</p>`;
+        resultDiv.innerHTML += `<p>${a} * ${b} = ${multiply(a, b)}</p>`;
+        resultDiv.innerHTML += `<p>${a} / ${b} = ${divide(a, b)}</p>`;  
+    </script>
+</body>
+</html>

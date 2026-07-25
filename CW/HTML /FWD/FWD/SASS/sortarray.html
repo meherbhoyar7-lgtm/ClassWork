@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sorting an Array</title>
+</head>
+<body>
+    <h2>Original Array:</h2>
+    <p id="original"></p>
+
+    <h2>Sorted Array:</h2>
+    <p id="sorted"></p>
+
+    <script>
+        const array = prompt("Enter a list of values separated by commas:").split(",").map(item => item.trim());
+        const sortedArray = [...array];
+
+        for (let i = 0; i < sortedArray.length - 1; i++) {
+            for (let j = 0; j < sortedArray.length - 1 - i; j++) {
+                if (sortedArray[j] > sortedArray[j + 1]) {
+                    const temp = sortedArray[j];
+                    sortedArray[j] = sortedArray[j + 1];
+                    sortedArray[j + 1] = temp;
+                }
+            }
+        }
+
+        document.getElementById("original").textContent = array.join(", ");
+        document.getElementById("sorted").textContent = sortedArray.join(", ");
+    </script>

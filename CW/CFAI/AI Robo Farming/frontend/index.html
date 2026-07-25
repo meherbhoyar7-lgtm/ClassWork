@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Robo Farming - Intelligent Farm Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="spinner"></div>
+        <p>Starting Farming Operations...</p>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-box">
+                <h1>🌾 AI Robo Farming</h1>
+                <p class="tagline">Intelligent Automated Agriculture</p>
+                
+                <form id="loginForm">
+                    <input type="text" id="username" placeholder="Username" required>
+                    <input type="password" id="password" placeholder="Password" required>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </form>
+                
+                <p class="toggle-auth">
+                    Don't have account? <span id="showRegister" class="link">Sign Up</span>
+                </p>
+            </div>
+
+            <div id="registerBox" class="login-box hidden">
+                <h1>Create Account</h1>
+                <p class="tagline">Join the farming revolution</p>
+                
+                <form id="registerForm">
+                    <input type="text" id="regUsername" placeholder="Username" required>
+                    <input type="email" id="regEmail" placeholder="Email" required>
+                    <input type="password" id="regPassword" placeholder="Password" required>
+                    <input type="text" id="farmName" placeholder="Farm Name" required>
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </form>
+                
+                <p class="toggle-auth">
+                    Already have account? <span id="showLogin" class="link">Login</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="page">
+        <nav class="navbar">
+            <div class="nav-left">
+                <h2>🌾 AI Robo Farming</h2>
+                <span id="farmName" class="farm-name"></span>
+            </div>
+            <div class="nav-right">
+                <button id="logoutBtn" class="btn btn-outline">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav class="menu">
+                    <div class="menu-item active" data-page="fields">
+                        <span class="icon">🗺️</span>
+                        <span>Fields</span>
+                    </div>
+                    <div class="menu-item" data-page="robot">
+                        <span class="icon">🤖</span>
+                        <span>Robot Control</span>
+                    </div>
+                    <div class="menu-item" data-page="tasks">
+                        <span class="icon">✓</span>
+                        <span>Tasks</span>
+                    </div>
+                    <div class="menu-item" data-page="weather">
+                        <span class="icon">☁️</span>
+                        <span>Weather</span>
+                    </div>
+                    <div class="menu-item" data-page="analysis">
+                        <span class="icon">📊</span>
+                        <span>Analysis</span>
+                    </div>
+                    <div class="menu-item" data-page="ai-advisor">
+                        <span class="icon">🤖💡</span>
+                        <span>AI Advisor</span>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Fields Page -->
+                <section id="fieldsPage" class="content-section active">
+                    <div class="section-header">
+                        <h3>Your Fields</h3>
+                        <button id="addFieldBtn" class="btn btn-primary">+ Add Field</button>
+                    </div>
+
+                    <!-- Field Grid -->
+                    <div id="fieldsGrid" class="fields-grid">
+                        <!-- Fields loaded here -->
+                    </div>
+
+                    <!-- Add Field Modal -->
+                    <div id="addFieldModal" class="modal hidden">
+                        <div class="modal-content">
+                            <span class="close">&times;</span>
+                            <h2>Add New Field</h2>
+                            <form id="addFieldForm">
+                                <input type="text" id="fieldName" placeholder="Field Name" required>
+                                <input type="number" id="latitude" placeholder="Latitude" step="0.0001" required>
+                                <input type="number" id="longitude" placeholder="Longitude" step="0.0001" required>
+                                <input type="number" id="areaHectares" placeholder="Area (hectares)" step="0.1" required>
+                                <select id="cropType" required>
+                                    <option>Select Crop Type</option>
+                                    <option value="wheat">Wheat</option>
+                                    <option value="corn">Corn</option>
+                                    <option value="rice">Rice</option>
+                                    <option value="soybeans">Soybeans</option>
+                                </select>
+                                <button type="submit" class="btn btn-primary">Create Field</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Field Details Modal -->
+                    <div id="fieldDetailsModal" class="modal hidden">
+                        <div class="modal-content">
+                            <span class="close">&times;</span>
+                            <h2 id="fieldDetailsTitle">Field Details</h2>
+                            
+                            <!-- Map -->
+                            <div id="fieldMap" style="height: 300px; margin: 20px 0; border-radius: 8px;"></div>
+                            
+                            <!-- Map Controls -->
+                            <div class="map-controls">
+                                <button id="calculatePathBtn" class="btn btn-secondary">Calculate Navigation</button>
+                                <select id="algorithmSelect">
+                                    <option value="a_star">A* (Optimal)</option>
+                                    <option value="bfs">BFS (Shortest)</option>
+                                    <option value="dfs">DFS (Deep)</option>
+                                    <option value="ucs">UCS (Weighted)</option>
+                                    <option value="greedy">Greedy (Fast)</option>
+                                </select>
+                            </div>
+
+                            <!-- Sensor Data -->
+                            <div class="info-panel">
+                                <h3>Real-time Sensors</h3>
+                                <div id="sensorData" class="sensor-grid">
+                                    <!-- Sensor data loaded here -->
+                                </div>
+                            </div>
+
+                            <!-- Field Tasks -->
+                            <div class="info-panel">
+                                <h3>Field Tasks</h3>
+                                <button id="addTaskBtn" class="btn btn-secondary">+ Add Task</button>
+                                <div id="fieldTasks" class="tasks-list">
+                                    <!-- Tasks loaded here -->
+                                </div>
+                            </div>
+
+                            <!-- Image Upload -->
+                            <div class="info-panel">
+                                <h3>Image Analysis</h3>
+                                <input type="file" id="imageUpload" accept="image/*" style="margin: 10px 0;">
+                                <button id="analyzeImageBtn" class="btn btn-secondary">Analyze Image</button>
+                                <div id="analysisResults" class="analysis-results hidden">
+                                    <!-- Analysis results loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Robot Control Page -->
+                <section id="robotPage" class="content-section">
+                    <div class="section-header">
+                        <h3>Robot Control Center</h3>
+                    </div>
+
+                    <!-- Robot Status -->
+                    <div class="robot-status-panel">
+                        <div class="robot-status">
+                            <div class="status-item">
+                                <label>Status</label>
+                                <div id="robotStatus" class="status-badge">idle</div>
+                            </div>
+                            <div class="status-item">
+                                <label>Battery</label>
+                                <div class="battery-bar">
+                                    <div id="batteryFill" class="battery-fill"></div>
+                                </div>
+                                <span id="batteryPercent">100%</span>
+                            </div>
+                            <div class="status-item">
+                                <label>Position</label>
+                                <span id="robotPosition">X: 50, Y: 50</span>
+                            </div>
+                            <div class="status-item">
+                                <label>Tasks Completed</label>
+                                <span id="tasksCompleted">0</span>
+                            </div>
+                            <div class="status-item">
+                                <label>Distance Traveled</label>
+                                <span id="distanceTraveled">0 m</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Control Buttons -->
+                    <div class="control-panel">
+                        <h3>Actions</h3>
+                        <div class="button-grid">
+                            <button id="waterBtn" class="btn btn-action water">💧 Start Watering</button>
+                            <button id="inspectBtn" class="btn btn-action inspect">🔍 Inspect Field</button>
+                            <button id="sprayBtn" class="btn btn-action spray">🌿 Spray Treatment</button>
+                            <button id="chargeBtn" class="btn btn-action charge">🔌 Charge Battery</button>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Sensor Feed -->
+                    <div class="sensor-feed-panel">
+                        <h3>Live Sensor Feed</h3>
+                        <div id="robotSensorFeed" class="sensor-feed">
+                            <!-- Sensor data updates here -->
+                        </div>
+                    </div>
+
+                    <!-- Action Log -->
+                    <div class="action-log-panel">
+                        <h3>Action Log</h3>
+                        <div id="actionLog" class="action-log">
+                            <!-- Actions logged here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tasks Page -->
+                <section id="tasksPage" class="content-section">
+                    <div class="section-header">
+                        <h3>Task Management</h3>
+                    </div>
+
+                    <!-- Task Filters -->
+                    <div class="filter-bar">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="pending">Pending</button>
+                        <button class="filter-btn" data-filter="in_progress">In Progress</button>
+                        <button class="filter-btn" data-filter="completed">Completed</button>
+                    </div>
+
+                    <!-- Tasks List -->
+                    <div id="tasksList" class="tasks-list">
+                        <!-- Tasks loaded here -->
+                    </div>
+                </section>
+
+                <!-- Weather Page -->
+                <section id="weatherPage" class="content-section">
+                    <div class="section-header">
+                        <h3>Weather & Irrigation</h3>
+                    </div>
+
+                    <!-- Weather Display -->
+                    <div class="weather-panel">
+                        <div id="currentWeather" class="weather-card">
+                            <!-- Current weather loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Weather Forecast -->
+                    <div class="forecast-section">
+                        <h3>7-Day Forecast</h3>
+                        <div id="weatherForecast" class="forecast-grid">
+                            <!-- Forecast loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Irrigation Recommendations -->
+                    <div class="irrigation-panel">
+                        <h3>Irrigation Recommendations</h3>
+                        <div id="irrigationRecommendations" class="recommendations">
+                            <!-- Recommendations loaded here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Analysis Page -->
+                <section id="analysisPage" class="content-section">
+                    <div class="section-header">
+                        <h3>Field Analytics</h3>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="charts-grid">
+                        <div class="chart-container">
+                            <h4>Soil Moisture Trend</h4>
+                            <canvas id="soilMoistureChart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h4>Temperature Trend</h4>
+                            <canvas id="temperatureChart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h4>Crop Health Distribution</h4>
+                            <canvas id="healthChart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h4>Task Completion Rate</h4>
+                            <canvas id="taskChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Performance Metrics -->
+                    <div class="metrics-panel">
+                        <h3>Performance Metrics</h3>
+                        <div id="metricsGrid" class="metrics-grid">
+                            <!-- Metrics loaded here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AI Advisor Page -->
+                <section id="aiAdvisorPage" class="content-section">
+                    <div class="section-header">
+                        <h3>🤖 AI Farming Advisor</h3>
+                    </div>
+
+                    <!-- Decision Panel -->
+                    <div class="advisor-panel">
+                        <h3>Current Recommendations</h3>
+                        <div id="advisorRecommendations" class="recommendations-box">
+                            <!-- Recommendations loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Chatbot -->
+                    <div class="chatbot-panel">
+                        <div class="chat-header">
+                            <h3>Farming Assistant Chat</h3>
+                        </div>
+                        <div id="chatMessages" class="chat-messages">
+                            <div class="message bot-message">
+                                <p>Hello! I'm your AI farming assistant. Ask me about crop health, weather, irrigation, or robot management!</p>
+                            </div>
+                        </div>
+                        <div class="chat-input-group">
+                            <input type="text" id="chatInput" placeholder="Ask me anything...">
+                            <button id="sendChatBtn" class="btn btn-primary">Send</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div id="notifications" class="notifications"></div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>

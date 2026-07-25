@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>📚 Meher's Library - Curated Books</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        /* --- Refined Color Palette --- */
+        :root {
+            --color-primary: #3b3a7a; /* Deep Indigo */
+            --color-secondary: #f0c38c; /* Warm Gold */
+            --color-text: #2c3e50; /* Dark Slate Grey */
+            --color-light-bg: #fdfdff;
+            --color-medium-bg: #f4f5f8;
+            --color-success: #2ecc71;
+            --color-danger: #e74c3c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif; /* Clean, modern body font */
+            background-color: var(--color-medium-bg);
+            color: var(--color-text);
+            min-height: 100vh;
+            padding-top: 2rem; /* Added padding to clear floating button */
+        }
+
+        /* --- Hero Section: Clean and Minimal --- */
+        .hero-section {
+            background-color: var(--color-primary);
+            color: var(--color-light-bg);
+            padding: 4rem 0;
+            margin-bottom: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(59, 58, 122, 0.2);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif; /* Elegant heading font */
+            font-weight: 700;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 0.5rem;
+        }
+
+        .lead {
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        /* --- Book Card: Clean, White, and Defined --- */
+        .book-card {
+            background: var(--color-light-bg);
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease-out;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); /* Soft, subtle shadow */
+            height: 100%;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px); /* Subtle lift */
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .book-cover {
+            height: 250px;
+            background-color: #f0f0f0;
+            position: relative;
+            overflow: hidden;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0;
+        }
+
+        .book-cover::after {
+            /* Minimalist cover placeholder design */
+            content: 'Book Cover';
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: var(--color-primary);
+            opacity: 0.5;
+            font-size: 1.2rem;
+        }
+
+        .genre-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background-color: var(--color-secondary);
+            color: var(--color-text);
+            font-weight: 600;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            z-index: 2;
+            text-transform: uppercase;
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            font-size: 1.3rem;
+            color: var(--color-primary);
+        }
+
+        .author {
+            color: #7f8c8d;
+            font-weight: 400;
+            font-size: 0.95rem;
+        }
+
+        .price {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--color-success); /* Use green for price */
+            margin-bottom: 1rem;
+        }
+
+        /* --- Button Styling: High Contrast and Elegant --- */
+        .add-to-cart-btn {
+            border: 1px solid var(--color-primary);
+            background-color: var(--color-light-bg);
+            color: var(--color-primary);
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart-btn:hover:not(:disabled) {
+            background-color: var(--color-primary);
+            color: white;
+            box-shadow: 0 5px 15px rgba(59, 58, 122, 0.3);
+        }
+
+        .add-to-cart-btn:disabled {
+            background-color: var(--color-medium-bg);
+            color: #95a5a6;
+            border-color: #bdc3c7;
+            cursor: default;
+            transform: none !important;
+            box-shadow: none;
+        }
+
+        /* --- Cart Panel: Clean and Fixed --- */
+        #showCartBtn {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background-color: var(--color-secondary);
+            border: none;
+            color: var(--color-text);
+            padding: 0.75rem 1.25rem;
+            font-weight: 600;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(240, 195, 140, 0.4);
+            z-index: 1100;
+            transition: all 0.3s ease;
+        }
+
+        #showCartBtn:hover {
+            background-color: darken(var(--color-secondary), 10%);
+            transform: translateY(-2px);
+        }
+        
+        #showCartBtn.active-cart {
+            background-color: var(--color-success);
+            color: white;
+        }
+
+        #cartPanel {
+            background-color: var(--color-light-bg);
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            border: 1px solid #e0e0e0;
+            padding: 1.5rem;
+            max-width: 380px;
+            position: fixed;
+            top: 6.5rem;
+            right: 2rem;
+            z-index: 1050;
+            display: none;
+        }
+        
+        #cartPanel.show {
+            display: block;
+        }
+        
+        #cartPanel h4 {
+            font-family: 'Playfair Display', serif;
+            color: var(--color-primary);
+            font-size: 1.5rem;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .cart-item {
+            padding: 0.8rem 0;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-remove-btn {
+            background: none;
+            border: none;
+            color: var(--color-danger);
+            font-size: 1rem;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .cart-remove-btn:hover {
+            opacity: 1;
+        }
+
+        #cartSummary {
+            font-size: 1.5rem;
+            color: var(--color-primary);
+            border-top: 1px solid #ccc;
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+        
+        #checkoutBtn {
+            background-color: var(--color-primary);
+            color: white;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        #clearCartBtn {
+            background-color: var(--color-danger);
+            color: white;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        /* --- Responsiveness (Kept Simple) --- */
+        @media (max-width: 992px) {
+            #cartPanel {
+                top: 5rem;
+                right: 50%;
+                transform: translateX(50%);
+                max-width: 95vw;
+            }
+            #showCartBtn {
+                top: 1rem;
+            }
+            body {
+                padding-top: 5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero-section text-center">
+            <h1><i class="fas fa-gem me-3"></i>Meher's Library</h1>
+            <p class="lead mx-auto">A curated selection of the world's most influential and enduring literature.</p>
+        </div>
+
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <p class="h4 fw-bold mb-0" style="color: var(--color-primary);">Featured Collection 🌟</p>
+            </div>
+        </div>
+
+        <div id="bookList" class="row g-4">
+            </div>
+    </div>
+
+    <button id="showCartBtn" aria-label="Toggle cart panel">
+        <i class="fas fa-shopping-bag me-2"></i>Cart (0)
+    </button>
+
+    <aside id="cartPanel" aria-live="polite" aria-atomic="true" aria-label="Shopping Cart">
+        <h4><i class="fas fa-receipt me-2"></i>Order Summary</h4>
+        <div id="cartItems" role="list">
+            <p class="text-center text-muted py-4 mb-0">Your cart is empty 😢</p>
+        </div>
+        <div id="cartSummary" class="d-flex justify-content-between align-items-center fw-bold">
+            <span>Total:</span><span style="color: var(--color-success);">₹0</span>
+        </div>
+        <div class="d-flex justify-content-between gap-3 mt-4">
+            <button id="clearCartBtn" type="button" class="btn flex-grow-1">
+                <i class="fas fa-trash-alt me-2"></i>Clear
+            </button>
+            <button id="checkoutBtn" type="button" class="btn flex-grow-1" disabled>
+                <i class="fas fa-credit-card me-2"></i>Checkout
+            </button>
+        </div>
+    </aside>
+
+    <script>
+        // --- JavaScript remains largely the same, but styling/button updates are applied ---
+        const books = [
+            { id: 1, title: "The Alchemist", author: "Paulo Coelho", price: 299, genre: "Self-Help" },
+            { id: 2, title: "Atomic Habits", author: "James Clear", price: 499, genre: "Productivity" },
+            { id: 3, title: "Ikigai", author: "Héctor García", price: 350, genre: "Philosophy" },
+            { id: 4, title: "Psychology of Money", author: "Morgan Housel", price: 400, genre: "Finance" },
+            { id: 5, title: "Rich Dad Poor Dad", author: "Robert Kiyosaki", price: 250, genre: "Finance" },
+            { id: 6, title: "Sapiens", author: "Yuval Noah Harari", price: 599, genre: "History" },
+            { id: 7, title: "1984", author: "George Orwell", price: 399, genre: "Dystopian" },
+            { id: 8, title: "To Kill a Mockingbird", author: "Harper Lee", price: 450, genre: "Classic" },
+            { id: 9, title: "Pride and Prejudice", author: "Jane Austen", price: 299, genre: "Romance" },
+            { id: 10, title: "The Little Prince", author: "Antoine de Saint-Exupéry", price: 199, genre: "Fantasy" },
+            { id: 11, title: "Harry Potter and the Philosopher's Stone", author: "J.K. Rowling", price: 599, genre: "Fantasy" },
+            { id: 12, title: "The Lord of the Rings", author: "J.R.R. Tolkien", price: 999, genre: "Epic Fantasy" },
+            { id: 13, title: "Dune", author: "Frank Herbert", price: 699, genre: "Sci-Fi" },
+            { id: 14, title: "The Godfather", author: "Mario Puzo", price: 499, genre: "Crime" },
+            { id: 15, title: "One Hundred Years of Solitude", author: "Gabriel García Márquez", price: 550, genre: "Magical Realism" },
+            { id: 16, title: "The Great Gatsby", author: "F. Scott Fitzgerald", price: 350, genre: "Classic" },
+            { id: 17, title: "Brave New World", author: "Aldous Huxley", price: 399, genre: "Dystopian" }
+        ];
+
+        let cart = [];
+
+        function createBookCard(book) {
+            const inCart = cart.some(item => item.id === book.id);
+            return `
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <div class="card book-card h-100" role="article">
+                        <div class="book-cover position-relative">
+                            <span class="genre-badge">${book.genre}</span>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">${book.title}</h5>
+                            <p class="author mb-4"><i class="fas fa-pencil-alt me-2"></i>${book.author}</p>
+                            <div class="mt-auto">
+                                <p class="price">₹${book.price.toLocaleString()}</p>
+                                <button class="btn add-to-cart-btn w-100" ${inCart ? 'disabled' : ''} data-id="${book.id}">
+                                    ${inCart ? '<i class="fas fa-check me-2"></i>In Cart' : '<i class="fas fa-plus me-2"></i>Add to Cart'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayBooks() {
+            const container = document.getElementById('bookList');
+            container.innerHTML = books.map(b => createBookCard(b)).join('');
+            attachAddToCartListeners();
+            updateCartButton();
+        }
+
+        function attachAddToCartListeners() {
+            document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    addToCart(id);
+                });
+            });
+        }
+
+        function addToCart(bookId) {
+            const book = books.find(b => b.id === bookId);
+            const item = cart.find(i => i.id === bookId);
+            if (!item) {
+                cart.push({ ...book, quantity: 1 });
+            }
+            updateCart();
+        }
+
+        function removeFromCart(bookId) {
+            cart = cart.filter(item => item.id !== bookId);
+            updateCart();
+        }
+
+        function updateCart() {
+            updateCartItems();
+            updateCartButton();
+            displayBooks(); // Re-render to disable added buttons
+        }
+
+        function updateCartItems() {
+            const cartItemsDiv = document.getElementById('cartItems');
+            const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<p class="text-center text-muted py-4 mb-0"><i class="fas fa-book-reader fa-2x mb-3 d-block opacity-50"></i>Your cart is empty 😢</p>';
+                document.getElementById('checkoutBtn').disabled = true;
+                document.getElementById('cartSummary').children[1].textContent = '₹0';
+                return;
+            }
+
+            document.getElementById('checkoutBtn').disabled = false;
+
+            cartItemsDiv.innerHTML = cart.map(item => `
+                <div class="cart-item" role="listitem">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div style="flex: 1;">
+                            <div class="fw-bold" style="color: var(--color-text);">${item.title}</div>
+                            <small class="text-muted">Qty: ${item.quantity}</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-bold" style="color: var(--color-success);">₹${(item.price * item.quantity).toLocaleString()}</span>
+                            <button class="cart-remove-btn" aria-label="Remove ${item.title}" data-id="${item.id}">
+                                <i class="fas fa-minus-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.cart-remove-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    removeFromCart(id);
+                });
+            });
+
+            document.getElementById('cartSummary').children[1].textContent = `₹${totalPrice.toLocaleString()}`;
+        }
+
+        function updateCartButton() {
+            const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+            const cartBtn = document.getElementById('showCartBtn');
+            cartBtn.innerHTML = `<i class="fas fa-shopping-bag me-2"></i>Cart (${cartCount})`;
+            
+            // Toggle class for visual feedback
+            if (cartCount > 0) {
+                cartBtn.classList.add('active-cart');
+            } else {
+                cartBtn.classList.remove('active-cart');
+            }
+        }
+
+        document.getElementById('showCartBtn').addEventListener('click', () => {
+            document.getElementById('cartPanel').classList.toggle('show');
+        });
+
+        document.getElementById('clearCartBtn').addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear the entire cart?')) {
+                cart = [];
+                updateCart();
+            }
+        });
+
+        document.getElementById('checkoutBtn').addEventListener('click', () => {
+            if (cart.length === 0) return;
+            const totalItems = cart.reduce((a, i) => a + i.quantity, 0);
+            const total = cart.reduce((a, i) => a + i.price * i.quantity, 0);
+            alert(`✅ Checkout Successful!\n\nOrder Summary:\nBooks: ${totalItems} item(s)\nTotal: ₹${total.toLocaleString()}\n\nThank you for choosing Meher's Library.`);
+            cart = [];
+            updateCart();
+            document.getElementById('cartPanel').classList.remove('show');
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            displayBooks();
+            updateCart(); // Initial cart state setup
+        });
+    </script>
+</body>
+</html>

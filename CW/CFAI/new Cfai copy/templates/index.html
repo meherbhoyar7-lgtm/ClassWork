@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgroBot AI - Smart Farm Command Suite</title>
+  <meta name="description" content="AI-powered farm routing, terrain planning, and Bayesian risk assessment for precision agriculture."/>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --bg-base: #050505;
+      --bg-card: #0e0e0e;
+      --bg-hover: #161616;
+      --border-subtle: #1f1f1f;
+      --border-focus: #333333;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --accent: #d4af37; /* Classy champagne gold */
+      --accent-muted: rgba(212, 175, 55, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .badge-font { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Minimalist sleek card */
+    .sleek-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .sleek-card:hover {
+      border-color: var(--border-focus);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Grid styling */
+    .grid-overlay {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 2px;
+      pointer-events: all;
+    }
+
+    .cell-unit {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      font-size: 10px;
+    }
+    .cell-unit:hover {
+      transform: scale(1.1);
+      z-index: 45;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+    }
+
+    /* Scanning line */
+    .scan-container { position: relative; overflow: hidden; }
+    .scan-container::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(212, 175, 55, 0.4), transparent);
+      animation: scanline 4s linear infinite;
+      pointer-events: none;
+      z-index: 40;
+    }
+    @keyframes scanline { 0% { top: -3%; } 100% { top: 103%; } }
+
+    /* Bayesian network visualization */
+    .bayes-node {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .bayes-node:hover {
+      filter: brightness(1.2);
+    }
+    .bayes-edge {
+      stroke: #333;
+      stroke-width: 1.5;
+      fill: none;
+      marker-end: url(#arrowhead);
+      transition: stroke 0.3s ease;
+    }
+    .bayes-node:hover ~ .bayes-edge {
+      stroke: #555;
+    }
+
+    /* Meters */
+    .meter-bg {
+      height: 4px;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #1f1f1f;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      background: var(--accent);
+    }
+
+    .prob-bar {
+      height: 4px;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #1f1f1f;
+    }
+    .prob-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.6s ease;
+      background: #71717a;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    /* Tab system */
+    .tab-btn {
+      padding: 8px 16px;
+      font-size: 11px;
+      font-weight: 500;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .tab-btn.active {
+      background: #1f1f1f;
+      color: var(--text-main);
+      border-color: #333;
+    }
+    .tab-btn:not(.active):hover {
+      color: var(--text-main);
+      background: #141414;
+    }
+
+    /* Form Elements */
+    .btn-primary {
+      background: var(--text-main);
+      color: var(--bg-base);
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .btn-primary:hover {
+      background: var(--accent);
+      color: #000;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 500;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+      border-color: var(--border-focus);
+    }
+
+    .select-sleek {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 400;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: auto;
+    }
+    .select-sleek:focus { border-color: var(--border-focus); }
+
+    .input-sleek {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-sleek:focus { border-color: var(--border-focus); }
+    .input-sleek::placeholder { color: #52525b; }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      background-color: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7);
+      animation: pulse-gold 2s infinite;
+    }
+
+    @keyframes pulse-gold {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(212, 175, 55, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════════ LANDING PAGE ═══════════════════ -->
+  <div id="landingView" class="flex flex-col min-h-screen relative">
+    <!-- Nav -->
+    <nav class="sticky top-0 z-50 bg-[#050505]/90 backdrop-blur-md border-b border-[#1f1f1f]">
+      <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded flex items-center justify-center border border-[#333]">
+            <i data-lucide="cpu" class="w-4 h-4 text-[#d4af37]"></i>
+          </div>
+          <div>
+            <h1 class="font-semibold text-sm tracking-wide">AGROBOT <span class="text-[#d4af37] font-bold">OS</span></h1>
+            <p id="seasonBadge" class="text-[9px] badge-font text-zinc-500 uppercase tracking-widest">Initializing sequence...</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="launchDashboard()" class="btn-primary text-[10px]">
+            Launch Console
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="flex-1 flex items-center">
+      <div class="max-w-7xl mx-auto px-6 py-16 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+          <!-- Left text -->
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-6 border border-[#262626] bg-[#111]">
+              <span class="pulse-dot"></span>
+              <span class="text-[9px] badge-font tracking-widest uppercase text-zinc-400">System v4.2 Online</span>
+            </div>
+
+            <h2 class="text-4xl md:text-5xl font-light tracking-tight leading-[1.1]">
+              Precision Routing & <br/>
+              <span class="font-medium text-[#d4af37]">Bayesian Intelligence.</span>
+            </h2>
+
+            <p class="mt-6 text-zinc-400 leading-relaxed max-w-lg text-sm font-light">
+              An elegant, high-performance command suite for autonomous agricultural systems.
+              Evaluate terrain costs, compute probabilistic risk via Bayesian Networks, and run 
+              advanced pathfinding algorithms in real-time.
+            </p>
+
+            <div class="mt-10 flex gap-4">
+              <button onclick="launchDashboard()" class="btn-primary flex items-center gap-2 px-6">
+                <i data-lucide="terminal" class="w-4 h-4"></i> Enter Console
+              </button>
+              <button onclick="quickDemoRun()" class="btn-secondary flex items-center gap-2 px-6">
+                <i data-lucide="play" class="w-4 h-4"></i> Run Demo
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: sleek summary panel -->
+          <div class="space-y-4">
+            <!-- System Summary -->
+            <div class="sleek-card p-6">
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <div class="text-[9px] badge-font tracking-widest uppercase text-zinc-500">Grid Status</div>
+                  <div id="summaryLine" class="mt-1 text-xs text-zinc-300">Awaiting telemetry...</div>
+                </div>
+                <i data-lucide="satellite" class="w-6 h-6 text-zinc-600"></i>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="p-3 border border-[#262626] rounded-lg bg-[#0a0a0a]">
+                  <div class="text-[9px] badge-font tracking-widest uppercase text-zinc-500 mb-1">Obstacles</div>
+                  <div id="landingObstacles" class="text-xl font-medium text-zinc-100">0</div>
+                </div>
+                <div class="p-3 border border-[#262626] rounded-lg bg-[#0a0a0a]">
+                  <div class="text-[9px] badge-font tracking-widest uppercase text-zinc-500 mb-1">Terrain Cells</div>
+                  <div id="landingTerrain" class="text-xl font-medium text-zinc-100">0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bayesian Preview -->
+            <div class="sleek-card p-6">
+              <div class="flex items-center gap-3 mb-4">
+                <i data-lucide="network" class="w-5 h-5 text-zinc-500"></i>
+                <div>
+                  <div class="text-sm font-medium">Probabilistic Model</div>
+                  <div class="text-[9px] badge-font text-zinc-500 uppercase tracking-widest">Bayesian Engine Active</div>
+                </div>
+              </div>
+              <p class="text-xs text-zinc-400 font-light leading-relaxed mb-4">
+                Powered by a discrete Bayesian Network. Set environmental evidence to infer 
+                crop health distributions and optimal autonomous actions.
+              </p>
+              <div class="flex gap-2">
+                <span class="px-2 py-1 border border-[#333] rounded text-[9px] badge-font text-zinc-400">7 Nodes</span>
+                <span class="px-2 py-1 border border-[#333] rounded text-[9px] badge-font text-zinc-400">Rejection Sampling</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <footer class="w-full border-t border-[#1f1f1f] py-6 text-center text-[10px] badge-font text-zinc-600 tracking-widest uppercase">
+      AgroBot OS • Precision Agriculture Command Interface
+    </footer>
+  </div>
+
+  <!-- ═══════════════════ DASHBOARD ═══════════════════ -->
+  <div id="dashboardView" class="hidden flex flex-col min-h-screen relative">
+
+    <!-- Dashboard Nav -->
+    <header class="sticky top-0 z-50 bg-[#050505] border-b border-[#1f1f1f]">
+      <div class="max-w-[1800px] mx-auto px-5 py-3 flex justify-between items-center">
+        <div class="flex items-center gap-4">
+          <button onclick="returnToHome()" class="text-zinc-500 hover:text-zinc-300 transition-colors">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h1 class="text-sm font-medium tracking-wide">AgroBot <span class="text-zinc-500">Command Suite</span></h1>
+            <p id="fieldMeta" class="text-[9px] badge-font text-zinc-500 uppercase tracking-widest">Loading field telemetry…</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="resetSystem()" class="btn-secondary text-[10px]">
+            <i data-lucide="rotate-ccw" class="w-3 h-3 inline mr-1"></i> Reset
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Telemetry Bar -->
+    <section class="max-w-[1800px] w-full mx-auto px-5 pt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="sleek-card p-4">
+        <div class="flex justify-between items-center mb-2">
+          <p class="text-[9px] badge-font tracking-widest uppercase text-zinc-500">Battery</p>
+          <h5 id="telemetryBattery" class="text-sm font-medium">98.4%</h5>
+        </div>
+        <div class="meter-bg"><div id="telemetryBatteryBar" class="meter-fill" style="width:98%;"></div></div>
+      </div>
+      <div class="sleek-card p-4">
+        <div class="flex justify-between items-center mb-2">
+          <p class="text-[9px] badge-font tracking-widest uppercase text-zinc-500">Fuel</p>
+          <h5 id="telemetryFuel" class="text-sm font-medium text-zinc-300">0.0 L</h5>
+        </div>
+        <div class="meter-bg"><div class="meter-fill bg-zinc-600" style="width:20%;"></div></div>
+      </div>
+      <div class="sleek-card p-4">
+        <div class="flex justify-between items-center mb-2">
+          <p class="text-[9px] badge-font tracking-widest uppercase text-zinc-500">Payload</p>
+          <h5 id="telemetryPayload" class="text-sm font-medium">85%</h5>
+        </div>
+        <div class="meter-bg"><div id="telemetryPayloadBar" class="meter-fill" style="width:85%; background: #a1a1aa;"></div></div>
+      </div>
+      <div class="sleek-card p-4 flex justify-between items-center">
+        <div>
+          <p class="text-[9px] badge-font tracking-widest uppercase text-zinc-500 mb-1">ETA</p>
+          <h5 class="text-lg font-light text-[#d4af37]"><span id="telemetryETA">0</span>s</h5>
+        </div>
+        <i data-lucide="timer" class="w-5 h-5 text-[#d4af37] opacity-50"></i>
+      </div>
+    </section>
+
+    <!-- Main content -->
+    <main class="flex-1 p-5 grid grid-cols-1 xl:grid-cols-12 gap-6 max-w-[1800px] w-full mx-auto">
+
+      <!-- ═══ LEFT PANEL ═══ -->
+      <div id="controlPanel" class="xl:col-span-4 flex flex-col gap-4 max-h-[75vh] overflow-y-auto pr-2">
+
+        <!-- Tab Navigation -->
+        <div class="flex gap-1 p-1 bg-[#0a0a0a] border border-[#1f1f1f] rounded-lg">
+          <button onclick="switchTab('routing')" id="tabRouting" class="tab-btn active flex-1">Routing</button>
+          <button onclick="switchTab('bayesian')" id="tabBayesian" class="tab-btn flex-1">Bayesian</button>
+          <button onclick="switchTab('chat')" id="tabChat" class="tab-btn flex-1">Advisor</button>
+        </div>
+
+        <!-- ═══ ROUTING TAB ═══ -->
+        <div id="panelRouting" class="space-y-4">
+          <!-- Parameters -->
+          <div class="sleek-card p-5 space-y-4">
+            <div class="flex items-center gap-2 text-zinc-300">
+              <i data-lucide="sliders" class="w-4 h-4"></i>
+              <h2 class="text-xs font-semibold uppercase tracking-wider">Mission Config</h2>
+            </div>
+            
+            <select id="taskActionSelect" onchange="handleTaskPreset()" class="select-sleek">
+              <option value="" selected disabled>-- Select Objective --</option>
+              <option value="irrigate">Irrigation Hub</option>
+              <option value="harvest">Harvest Depot</option>
+              <option value="seed">Seeding Zone</option>
+              <option value="pesticide">Pesticide Station</option>
+              <option value="fertilize">Fertilizer Mixer</option>
+              <option value="till">Tilling Site</option>
+              <option value="weed">Weed Control</option>
+              <option value="monitor">Drone Scan Node</option>
+              <option value="custom">Custom Coord</option>
+            </select>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[9px] font-medium mb-1.5 text-zinc-500 uppercase tracking-widest">Start [R, C]</label>
+                <div class="flex gap-1">
+                  <select id="startX" onchange="updateRobotLivePosition()" class="select-sleek text-[10px] py-1.5 px-2"></select>
+                  <select id="startY" onchange="updateRobotLivePosition()" class="select-sleek text-[10px] py-1.5 px-2"></select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[9px] font-medium mb-1.5 text-zinc-500 uppercase tracking-widest">Goal [R, C]</label>
+                <div class="flex gap-1">
+                  <select id="goalX" class="select-sleek text-[10px] py-1.5 px-2"></select>
+                  <select id="goalY" class="select-sleek text-[10px] py-1.5 px-2"></select>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[9px] font-medium mb-1.5 text-zinc-500 uppercase tracking-widest">Path Algorithm</label>
+              <select id="algoSelect" class="select-sleek py-2 text-[11px]"><option>Loading…</option></select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex items-center justify-between p-2 border border-[#262626] rounded-md bg-[#0a0a0a] cursor-pointer">
+                <span class="text-[9px] text-zinc-400 uppercase tracking-widest">Diagonal</span>
+                <input id="diagonalToggle" type="checkbox" class="accent-[#d4af37]"/>
+              </label>
+              <label class="flex items-center justify-between p-2 border border-[#262626] rounded-md bg-[#0a0a0a] cursor-pointer">
+                <span class="text-[9px] text-zinc-400 uppercase tracking-widest">Explored</span>
+                <input id="exploredToggle" type="checkbox" class="accent-[#d4af37]" checked/>
+              </label>
+            </div>
+
+            <button onclick="triggerSinglePlan()" class="btn-primary w-full mt-2">
+              Compute Route
+            </button>
+          </div>
+
+          <!-- Waypoints -->
+          <div class="sleek-card p-5 space-y-3">
+            <div class="flex items-center justify-between text-zinc-300">
+              <div class="flex items-center gap-2">
+                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                <h2 class="text-xs font-semibold uppercase tracking-wider">Waypoints</h2>
+              </div>
+              <span id="waypointsCount" class="text-[10px] text-[#d4af37] badge-font">0</span>
+            </div>
+            
+            <div class="flex gap-2">
+              <button onclick="addWaypointFromGoal()" class="btn-secondary flex-1 text-[10px]">Add Goal</button>
+              <button onclick="clearWaypoints()" class="btn-secondary flex-1 text-[10px]">Clear All</button>
+            </div>
+
+            <div id="waypointsList" class="text-[10px] badge-font text-zinc-400 space-y-1 max-h-[80px] overflow-y-auto mt-2"></div>
+
+            <button onclick="triggerMultiWaypointMission()" class="btn-secondary w-full text-[10px] mt-2 border-[#333]">
+              Run Multi-Waypoint Sequence
+            </button>
+          </div>
+
+          <!-- Environment Brush -->
+          <div class="sleek-card p-5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 text-zinc-300">
+                <i data-lucide="paintbrush" class="w-4 h-4"></i>
+                <h2 class="text-xs font-semibold uppercase tracking-wider">Grid Brush</h2>
+              </div>
+              <select id="canvasClickMode" class="select-sleek w-32 py-1 px-2 text-[10px]">
+                <option value="obstacle">Obstacle</option>
+                <option value="clear">Clear Cell</option>
+                <option value="target">Set Goal</option>
+                <option value="mud_light">Light Mud</option>
+                <option value="mud_deep">Deep Mud</option>
+                <option value="water">Water</option>
+                <option value="slope">Slope</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ BAYESIAN TAB ═══ -->
+        <div id="panelBayesian" class="hidden space-y-4">
+          <div class="sleek-card p-5 space-y-4">
+            <div class="flex items-center gap-2 text-zinc-300">
+              <i data-lucide="network" class="w-4 h-4 text-[#d4af37]"></i>
+              <h2 class="text-xs font-semibold uppercase tracking-wider">Inference Model</h2>
+            </div>
+
+            <!-- Network diagram (SVG) -->
+            <div class="p-3 border border-[#262626] rounded-lg bg-[#0a0a0a]">
+              <svg id="bayesNetSVG" viewBox="0 0 440 220" class="w-full opacity-80" style="max-height: 180px;">
+                <defs>
+                  <marker id="arrowhead" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto">
+                    <polygon points="0 0, 6 2, 0 4" fill="#555"/>
+                  </marker>
+                </defs>
+                <!-- Edges -->
+                <line x1="70" y1="50" x2="195" y2="100" class="bayes-edge"/>
+                <line x1="210" y1="50" x2="220" y2="100" class="bayes-edge"/>
+                <line x1="350" y1="50" x2="320" y2="100" class="bayes-edge"/>
+                <line x1="225" y1="125" x2="225" y2="160" class="bayes-edge"/>
+                <line x1="310" y1="125" x2="260" y2="160" class="bayes-edge"/>
+                <line x1="240" y1="180" x2="300" y2="200" class="bayes-edge"/>
+                <!-- Nodes -->
+                <g class="bayes-node" onclick="setBayesEvidence('Weather')">
+                  <rect x="25" y="28" width="90" height="30" rx="4" fill="#141414" stroke="#333"/>
+                  <text x="70" y="47" fill="#d4af37" font-size="10" font-family="monospace" text-anchor="middle">Weather</text>
+                </g>
+                <g class="bayes-node" onclick="setBayesEvidence('Season')">
+                  <rect x="160" y="28" width="90" height="30" rx="4" fill="#141414" stroke="#333"/>
+                  <text x="205" y="47" fill="#d4af37" font-size="10" font-family="monospace" text-anchor="middle">Season</text>
+                </g>
+                <g class="bayes-node" onclick="setBayesEvidence('Humidity')">
+                  <rect x="300" y="28" width="90" height="30" rx="4" fill="#141414" stroke="#333"/>
+                  <text x="345" y="47" fill="#d4af37" font-size="10" font-family="monospace" text-anchor="middle">Humidity</text>
+                </g>
+                <g class="bayes-node">
+                  <rect x="155" y="90" width="115" height="30" rx="4" fill="#141414" stroke="#333"/>
+                  <text x="212" y="109" fill="#e4e4e7" font-size="10" font-family="monospace" text-anchor="middle">SoilCond</text>
+                </g>
+                <g class="bayes-node">
+                  <rect x="275" y="90" width="105" height="30" rx="4" fill="#141414" stroke="#333"/>
+                  <text x="327" y="109" fill="#e4e4e7" font-size="10" font-family="monospace" text-anchor="middle">PestPress</text>
+                </g>
+                <g class="bayes-node">
+                  <rect x="170" y="152" width="110" height="30" rx="4" fill="#141414" stroke="#333"/>
+                  <text x="225" y="171" fill="#e4e4e7" font-size="10" font-family="monospace" text-anchor="middle">CropHealth</text>
+                </g>
+                <g class="bayes-node">
+                  <rect x="260" y="196" width="115" height="20" rx="4" fill="#141414" stroke="#333"/>
+                  <text x="317" y="209" fill="#a1a1aa" font-size="9" font-family="monospace" text-anchor="middle">Action</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="sleek-card p-5 space-y-4">
+            <div class="flex items-center gap-2 text-zinc-300">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+              <h2 class="text-xs font-semibold uppercase tracking-wider">Set Evidence</h2>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[8px] badge-font uppercase text-zinc-500 mb-1">Weather</label>
+                <select id="evidenceWeather" class="select-sleek text-[10px] py-1.5 px-2">
+                  <option value="">Any</option>
+                  <option value="sunny">Sunny</option>
+                  <option value="cloudy">Cloudy</option>
+                  <option value="rainy">Rainy</option>
+                  <option value="stormy">Stormy</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[8px] badge-font uppercase text-zinc-500 mb-1">Season</label>
+                <select id="evidenceSeason" class="select-sleek text-[10px] py-1.5 px-2">
+                  <option value="">Any</option>
+                  <option value="spring">Spring</option>
+                  <option value="summer">Summer</option>
+                  <option value="monsoon">Monsoon</option>
+                  <option value="winter">Winter</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[8px] badge-font uppercase text-zinc-500 mb-1">Humidity</label>
+                <select id="evidenceHumidity" class="select-sleek text-[10px] py-1.5 px-2">
+                  <option value="">Any</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+            </div>
+            <button onclick="runBayesianInference()" class="btn-secondary w-full text-[10px]">
+              Execute Inference
+            </button>
+          </div>
+
+          <div class="sleek-card p-5 space-y-4">
+            <div class="flex items-center justify-between text-zinc-300">
+              <h2 class="text-xs font-semibold uppercase tracking-wider">Analysis</h2>
+              <span id="riskLabel" class="text-[10px] font-bold text-zinc-500">PENDING</span>
+            </div>
+            <div class="meter-bg"><div id="riskMeterFill" class="meter-fill bg-[#333]" style="width: 0%;"></div></div>
+            <div id="bayesExplanation" class="text-[11px] text-zinc-400 font-light leading-relaxed border border-[#262626] p-3 rounded-lg bg-[#0a0a0a]">
+              Awaiting evidence configuration...
+            </div>
+            <div id="bayesResults" class="space-y-3 mt-4"></div>
+          </div>
+        </div>
+
+        <!-- ═══ CHAT TAB ═══ -->
+        <div id="panelChat" class="hidden">
+          <div class="sleek-card p-5 flex flex-col h-[70vh]">
+            <div class="flex items-center gap-3 border-b border-[#1f1f1f] pb-4 mb-4">
+              <i data-lucide="cpu" class="w-5 h-5 text-zinc-500"></i>
+              <div>
+                <h4 class="text-xs font-semibold uppercase tracking-wider">System Advisor</h4>
+                <p class="text-[9px] badge-font text-zinc-500 mt-0.5">LLM Analysis Engine</p>
+              </div>
+            </div>
+
+            <div id="chatStreamWindow" class="flex-grow overflow-y-auto space-y-3 pr-2 text-xs font-light">
+              <div class="p-3 border border-[#262626] rounded-lg bg-[#0a0a0a]">
+                <span class="font-semibold block text-[10px] uppercase tracking-wide mb-1 text-zinc-300">Terminal:</span>
+                <span class="text-zinc-400">System initialized. Provide a Gemini API key via terminal or type <code class="text-[#d4af37]">/key YOUR_KEY</code> to enable the advanced LLM. Otherwise, the local rule-engine will provide structural analysis. Ask me about the grid state, path algorithms, or risk models.</span>
+              </div>
+            </div>
+
+            <div class="mt-4 flex items-center gap-2 relative">
+              <input id="chatInput" type="text" placeholder="Query system..." class="input-sleek w-full pr-10 text-[11px]"/>
+              <button onclick="sendChat()" class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 transition-colors">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ RIGHT PANEL – GRID ═══ -->
+      <div class="xl:col-span-8 flex flex-col gap-4 relative h-[75vh]">
+        <div class="sleek-card p-4 flex flex-col justify-between items-center relative h-full w-full overflow-hidden">
+          
+          <!-- Control Bar Top -->
+          <div class="w-full flex justify-between items-center z-20 mb-4 px-2">
+            <div class="flex gap-2">
+              <button onclick="playPath()" class="btn-secondary px-3 py-1.5 flex items-center gap-1.5 text-[10px]"><i data-lucide="play" class="w-3 h-3"></i> Execute</button>
+              <button onclick="pausePath()" class="btn-secondary px-3 py-1.5 flex items-center gap-1.5 text-[10px]"><i data-lucide="pause" class="w-3 h-3"></i> Halt</button>
+              <button onclick="stepPath()" class="btn-secondary px-3 py-1.5 flex items-center gap-1.5 text-[10px]"><i data-lucide="skip-forward" class="w-3 h-3"></i> Step</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-[9px] badge-font text-zinc-500 uppercase tracking-widest">Velocity</span>
+              <input id="speedSlider" type="range" min="30" max="400" value="150" class="w-24 accent-[#d4af37]"/>
+            </div>
+          </div>
+
+          <div id="map" class="absolute inset-0 z-0 opacity-10 mix-blend-luminosity filter grayscale"></div>
+
+          <div class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none pb-8">
+            <div id="farmGrid" class="grid-overlay scan-container w-full aspect-square bg-[#050505]/80 p-2 border border-[#1f1f1f] rounded-lg backdrop-blur-sm" style="max-width: 520px;"></div>
+          </div>
+
+          <div class="w-full flex justify-between items-center z-20 mt-auto bg-[#0a0a0a] border border-[#1f1f1f] px-4 py-2 rounded-lg">
+            <div class="text-[9px] badge-font font-bold tracking-widest flex items-center gap-2 text-zinc-400">
+              <span class="pulse-dot"></span> TACTICAL GRID
+            </div>
+            <p id="consoleText" class="text-[9px] badge-font text-zinc-500">System idle.</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    const GRID_SIZE = 10;
+    let localState = { grid: Array.from({length: GRID_SIZE}, () => Array(GRID_SIZE).fill(0)), robot: [0,0] };
+    let targets = {}; let terrainCodes = {}; let algoList = []; let mapEngine;
+    let currentPlannedPath = []; let currentExplored = []; let playbackIndex = 0; let playbackTimer = null;
+    let waypointQueue = []; let fuelTotal = 0.0; let battery = 98.4; let payload = 85.0;
+
+    function switchTab(tab) {
+      ['Routing', 'Bayesian', 'Chat'].forEach(t => {
+        document.getElementById(`panel${t}`).classList.add('hidden');
+        document.getElementById(`tab${t}`).classList.remove('active');
+      });
+      document.getElementById(`panel${tab.charAt(0).toUpperCase() + tab.slice(1)}`).classList.remove('hidden');
+      document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`).classList.add('active');
+    }
+
+    function setConsole(msg) { const el = document.getElementById('consoleText'); if (el) el.innerText = msg; }
+    function fillSelectOptions(id) {
+      const sel = document.getElementById(id); sel.innerHTML = "";
+      for (let i = 0; i < GRID_SIZE; i++) sel.appendChild(new Option(id.includes("X") ? `R${i}` : `C${i}`, i));
+    }
+    function initSelects() {
+      ["startX","startY","goalX","goalY"].forEach(fillSelectOptions);
+      document.getElementById("startX").value = "0"; document.getElementById("startY").value = "0";
+      document.getElementById("goalX").value = "7"; document.getElementById("goalY").value = "3";
+    }
+
+    async function launchDashboard() {
+      document.getElementById('landingView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+      if (!mapEngine) initLeaflet();
+      initSelects();
+      await fetchBaseState();
+      lucide.createIcons();
+    }
+    function returnToHome() {
+      pausePath();
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('landingView').classList.remove('hidden');
+    }
+
+    function initLeaflet() {
+      mapEngine = L.map('map', { center: [16.4418, 80.6221], zoom: 15, zoomControl: false, attributionControl: false });
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(mapEngine);
+    }
+
+    async function fetchBaseState() {
+      const res = await fetch("/api/state"); const data = await res.json();
+      localState.grid = data.grid; localState.robot = data.robot; targets = data.targets || {};
+      terrainCodes = data.terrain || {}; algoList = data.algorithms || [];
+      
+      document.getElementById("seasonBadge").innerText = `ENV: ${data.season}`;
+      document.getElementById("fieldMeta").innerText = `10×10 Matrix • ENV: ${data.season}`;
+      
+      const tTiles = (data.stats.mud_light + data.stats.mud_deep + data.stats.water + data.stats.slope);
+      document.getElementById("landingObstacles").innerText = data.stats.obstacles;
+      document.getElementById("landingTerrain").innerText = tTiles;
+      document.getElementById("summaryLine").innerText = `Telemetry ok.`;
+
+      const algoSel = document.getElementById("algoSelect"); algoSel.innerHTML = "";
+      algoList.forEach(a => algoSel.appendChild(new Option(a, a)));
+      renderGrid([], []);
+    }
+
+    async function quickDemoRun() {
+      await launchDashboard();
+      document.getElementById("taskActionSelect").value = "irrigate"; handleTaskPreset();
+      document.getElementById("algoSelect").value = "A*"; document.getElementById("diagonalToggle").checked = true;
+      await triggerSinglePlan(); playPath();
+    }
+
+    function handleTaskPreset() {
+      const t = document.getElementById("taskActionSelect").value;
+      if (targets[t]) {
+        const [r, c] = targets[t].pos;
+        document.getElementById("goalX").value = String(r); document.getElementById("goalY").value = String(c);
+        setConsole(`Target locked: ${t.toUpperCase()} [${r}, ${c}]`);
+      }
+    }
+
+    function renderWaypoints() {
+      const list = document.getElementById("waypointsList"); list.innerHTML = "";
+      waypointQueue.forEach((wp, idx) => {
+        const div = document.createElement("div");
+        div.className = "flex justify-between p-1.5 border border-[#1f1f1f] bg-[#0a0a0a] rounded";
+        div.innerHTML = `<span>SEQ_${idx+1} [${wp[0]}, ${wp[1]}]</span><button class="text-zinc-500 hover:text-white" onclick="removeWp(${idx})">✕</button>`;
+        list.appendChild(div);
+      });
+      document.getElementById("waypointsCount").innerText = waypointQueue.length;
+    }
+    window.removeWp = (idx) => { waypointQueue.splice(idx,1); renderWaypoints(); };
+    function addWaypointFromGoal() {
+      waypointQueue.push([parseInt(document.getElementById("goalX").value), parseInt(document.getElementById("goalY").value)]);
+      renderWaypoints();
+    }
+    function clearWaypoints() { waypointQueue = []; renderWaypoints(); }
+
+    function brushToValue(mode) {
+      if (mode === "obstacle") return 1; if (mode === "clear") return 0;
+      if (mode === "mud_light") return terrainCodes.mud_light ?? 10; if (mode === "mud_deep") return terrainCodes.mud_deep ?? 11;
+      if (mode === "water") return terrainCodes.water ?? 12; if (mode === "slope") return terrainCodes.slope ?? 13;
+      return 1;
+    }
+
+    async function handleCellClick(r, c) {
+      const mode = document.getElementById("canvasClickMode").value;
+      if (mode === "target") {
+        document.getElementById("goalX").value = String(r); document.getElementById("goalY").value = String(c);
+        document.getElementById("taskActionSelect").value = "custom";
+        setConsole(`Goal updated: [${r}, ${c}]`); return;
+      }
+      const value = brushToValue(mode);
+      const res = await fetch("/api/update_cell", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({row:r, col:c, value}) });
+      const data = await res.json();
+      if(res.ok) { localState.grid = data.grid; renderGrid(currentPlannedPath, currentExplored); }
+    }
+
+    function updateRobotLivePosition() {
+      pausePath(); localState.robot = [parseInt(document.getElementById("startX").value), parseInt(document.getElementById("startY").value)];
+      renderGrid(currentPlannedPath, currentExplored);
+    }
+
+    function renderGrid(path = [], explored = []) {
+      const gridEl = document.getElementById("farmGrid"); gridEl.innerHTML = "";
+      const { mud_light, mud_deep, water, slope } = terrainCodes;
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const v = localState.grid[r][c];
+          const isRobot = localState.robot[0] === r && localState.robot[1] === c;
+          const isPath = path.some(p => p[0] === r && p[1] === c);
+          const isExplored = document.getElementById("exploredToggle").checked && explored.some(p => p[0] === r && p[1] === c);
+
+          const cell = document.createElement("div");
+          cell.className = "cell-unit";
+          let bg = "#0f0f0f"; let border = "1px solid #1a1a1a"; let text = "";
+
+          if (v === 1) { bg = "#1a1a1a"; border = "1px solid #333"; text = "///"; }
+          else if (v >= 2 && v <= 9) { bg = "#161616"; border = "1px dashed #555"; text = `T${v}`; }
+          else if (v === mud_light) { bg = "#1c1815"; border = "1px solid #2a241f"; text = "~"; }
+          else if (v === mud_deep) { bg = "#171310"; border = "1px solid #211b17"; text = "~~"; }
+          else if (v === water) { bg = "#0d141f"; border = "1px solid #162233"; text = "W"; }
+          else if (v === slope) { bg = "#17141a"; border = "1px solid #221c26"; text = "▲"; }
+          
+          if (isExplored && v === 0) { bg = "#111"; border = "1px solid #222"; }
+          if (isPath && !isRobot) { bg = "#1a1a1a"; border = "1px solid #444"; text = "·"; }
+          if (isRobot) { bg = "#d4af37"; border = "1px solid #fff"; text = "R"; cell.style.color = "#000"; cell.style.fontWeight = "bold"; }
+
+          cell.style.cssText = `background: ${bg}; border: ${border}; color: ${isRobot ? '#000' : '#555'}; font-family: monospace; font-size: 8px;`;
+          cell.innerText = text; cell.onclick = () => handleCellClick(r, c);
+          gridEl.appendChild(cell);
+        }
+      }
+    }
+
+    async function triggerSinglePlan() {
+      pausePath();
+      const payload = {
+        algorithm: document.getElementById("algoSelect").value, mission: document.getElementById("taskActionSelect").value || "custom",
+        diagonal: document.getElementById("diagonalToggle").checked,
+        start: [parseInt(document.getElementById("startX").value), parseInt(document.getElementById("startY").value)],
+        goal: [parseInt(document.getElementById("goalX").value), parseInt(document.getElementById("goalY").value)]
+      };
+      setConsole(`Computing...`);
+      const res = await fetch("/api/plan", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+      const data = await res.json();
+      currentPlannedPath = data.path || []; currentExplored = data.explored || []; playbackIndex = 0;
+      renderGrid(currentPlannedPath, currentExplored);
+      if (!currentPlannedPath.length) { setConsole("Compute failed: No valid path."); return; }
+      applyTelemetry(data.telemetry); setConsole(`Path valid (${currentPlannedPath.length} nodes). Ready.`);
+    }
+
+    async function triggerMultiWaypointMission() {
+      pausePath();
+      if (waypointQueue.length === 0) { setConsole("Error: Waypoint sequence empty."); return; }
+      const payload = {
+        algorithm: document.getElementById("algoSelect").value, mission: document.getElementById("taskActionSelect").value || "custom",
+        diagonal: document.getElementById("diagonalToggle").checked,
+        start: [parseInt(document.getElementById("startX").value), parseInt(document.getElementById("startY").value)],
+        waypoints: waypointQueue
+      };
+      const res = await fetch("/api/mission_plan", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+      const data = await res.json();
+      currentPlannedPath = data.path || []; currentExplored = data.explored || []; playbackIndex = 0;
+      renderGrid(currentPlannedPath, currentExplored);
+      if (!currentPlannedPath.length) { setConsole(data.message || "Compute failed."); return; }
+      applyTelemetry(data.telemetry); setConsole(`Sequence valid (${currentPlannedPath.length} nodes).`);
+    }
+
+    function applyTelemetry(t) {
+      if (!t) return;
+      fuelTotal += (t.fuelBurned || 0); battery -= (t.batteryDrain || 0); payload -= (t.payloadDrainPct || 0);
+      if (battery < 10) battery = 95.0; if (payload < 5) payload = 85.0;
+      document.getElementById("telemetryFuel").innerText = `${fuelTotal.toFixed(1)} L`;
+      document.getElementById("telemetryBattery").innerText = `${battery.toFixed(1)}%`;
+      document.getElementById("telemetryBatteryBar").style.width = `${Math.max(0, Math.min(100, battery))}%`;
+      document.getElementById("telemetryPayload").innerText = `${payload.toFixed(0)}%`;
+      document.getElementById("telemetryPayloadBar").style.width = `${Math.max(0, Math.min(100, payload))}%`;
+      document.getElementById("telemetryETA").innerText = `${(t.etaSec || 0).toFixed(0)}`;
+    }
+
+    function playPath() {
+      if (!currentPlannedPath.length) return; if (playbackTimer) return;
+      setConsole("Executing movement sequence...");
+      playbackTimer = setInterval(() => {
+        if (playbackIndex >= currentPlannedPath.length) { pausePath(); setConsole("Sequence complete."); return; }
+        localState.robot = currentPlannedPath[playbackIndex].slice(); playbackIndex++;
+        renderGrid(currentPlannedPath, currentExplored);
+      }, parseInt(document.getElementById("speedSlider").value));
+    }
+    function pausePath() { if (playbackTimer) { clearInterval(playbackTimer); playbackTimer = null; setConsole("Halted."); } }
+    function stepPath() {
+      if (!currentPlannedPath.length) return; pausePath();
+      if (playbackIndex >= currentPlannedPath.length) return;
+      localState.robot = currentPlannedPath[playbackIndex].slice(); playbackIndex++;
+      renderGrid(currentPlannedPath, currentExplored);
+    }
+
+    // Bayesian
+    function setBayesEvidence(n) {
+      const m = { 'Weather': 'evidenceWeather', 'Season': 'evidenceSeason', 'Humidity': 'evidenceHumidity' };
+      if (m[n]) document.getElementById(m[n])?.focus();
+    }
+    async function runBayesianInference() {
+      const evidence = {};
+      ['Weather','Season','Humidity'].forEach(k => { const v = document.getElementById(`evidence${k}`).value; if(v) evidence[k] = v; });
+      const res = await fetch("/api/bayesian/infer", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ evidence }) });
+      const data = await res.json();
+      
+      const rLabel = data.risk_label || "LOW"; const rScore = data.risk_score || 0;
+      document.getElementById("riskLabel").innerText = rLabel;
+      const rColors = { LOW: '#a1a1aa', MODERATE: '#d4af37', HIGH: '#c2703e', CRITICAL: '#e74c3c' };
+      document.getElementById("riskLabel").style.color = rColors[rLabel];
+      document.getElementById("riskMeterFill").style.width = `${Math.round(rScore * 100)}%`;
+      document.getElementById("riskMeterFill").style.background = rColors[rLabel];
+
+      const resEl = document.getElementById("bayesResults"); resEl.innerHTML = "";
+      for (const [node, dist] of Object.entries(data.results || {})) {
+        const div = document.createElement("div"); div.className = "p-2 border border-[#1f1f1f] rounded bg-[#0a0a0a]";
+        const best = Object.entries(dist).sort((a,b)=>b[1]-a[1])[0];
+        let h = `<div class="flex justify-between text-[9px] badge-font text-zinc-400 mb-1"><span>${node}</span><span>${best[0]} ${(best[1]*100).toFixed(0)}%</span></div>`;
+        for (const [s, p] of Object.entries(dist)) {
+          h += `<div class="flex items-center gap-2 mb-0.5 text-[8px] badge-font"><span class="w-16 text-zinc-500">${s}</span><div class="flex-1 bg-[#1a1a1a] h-1 rounded"><div class="h-full bg-zinc-600 rounded" style="width:${(p*100)}%"></div></div><span class="w-6 text-zinc-500 text-right">${(p*100).toFixed(0)}%</span></div>`;
+        }
+        div.innerHTML = h; resEl.appendChild(div);
+      }
+      document.getElementById("bayesExplanation").innerHTML = `<strong class="text-zinc-300">Inference:</strong> ` + (data.explanation || "No data");
+    }
+
+    // Chat
+    function appendBubble(sender, text, isAi=false) {
+      const win = document.getElementById("chatStreamWindow");
+      const div = document.createElement("div");
+      div.className = `p-3 border rounded-lg text-[11px] leading-relaxed ${isAi ? 'bg-[#0a0a0a] border-[#1f1f1f]' : 'bg-[#111] border-[#262626]'}`;
+      const nameColor = isAi ? 'text-[#d4af37]' : 'text-zinc-400';
+      
+      // Basic markdown parsing for bold and line breaks
+      let parsedText = text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-zinc-200">$1</strong>').replace(/\n/g, '<br/>');
+
+      div.innerHTML = `<span class="font-semibold block text-[9px] uppercase tracking-wide mb-1 ${nameColor}">${sender}:</span><span class="text-zinc-300 font-light">${parsedText}</span>`;
+      win.appendChild(div); win.scrollTop = win.scrollHeight;
+    }
+    async function sendChat() {
+      const input = document.getElementById("chatInput"); const msg = input.value.trim(); if (!msg) return;
+      appendBubble("User", msg, false); input.value = "";
+      
+      const payload = {
+        message: msg, activeTask: document.getElementById("taskActionSelect").value || "custom",
+        algo: document.getElementById("algoSelect").value, diagonal: document.getElementById("diagonalToggle").checked,
+        pathLen: currentPlannedPath.length, exploredLen: currentExplored.length
+      };
+      const res = await fetch("/api/chat", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+      const data = await res.json();
+      appendBubble("AgroBot System", data.reply || "Error computing response.", true);
+    }
+
+    async function resetSystem() {
+      pausePath(); const res = await fetch("/api/reset", {method:"POST"}); const data = await res.json();
+      localState.grid = data.grid; localState.robot = data.robot; fuelTotal = 0; battery = 98.4; payload = 85.0;
+      document.getElementById("telemetryFuel").innerText = "0.0 L"; document.getElementById("telemetryBattery").innerText = "98.4%";
+      document.getElementById("telemetryBatteryBar").style.width = "98%"; document.getElementById("telemetryPayload").innerText = "85%";
+      document.getElementById("telemetryPayloadBar").style.width = "85%"; document.getElementById("telemetryETA").innerText = "0";
+      currentPlannedPath = []; currentExplored = []; playbackIndex = 0; renderGrid([], []); setConsole("System Reset.");
+    }
+
+    window.onload = async () => { lucide.createIcons(); initSelects(); await fetchBaseState(); document.getElementById("chatInput")?.addEventListener("keypress", (e) => { if (e.key === "Enter") sendChat(); }); };
+  </script>
+</body>
+</html>

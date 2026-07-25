@@ -1,0 +1,20 @@
+.display {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+}
+
+.card{
+  width: 200px;
+  height: 15px;
+  border: 1px solid gray;
+  border-radius: 10px;
+  box-shadow: 2px 2px 5px black;
+  text-align: center;
+}
+
+.card img {
+  height: 120px;
+}

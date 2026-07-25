@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Student Table with Certificates</title>
+<style>
+  table {
+    width: 80%;
+    border-collapse: collapse;
+    margin: 20px auto;
+  }
+  th, td {
+    border: 1px solid #333;
+    text-align: center;
+    padding: 8px;
+    cursor: default;
+  }
+  td.clickable {
+    cursor: pointer;
+    color: blue;
+    text-decoration: underline;
+  }
+  input[type="text"] {
+    width: 90%;
+    padding: 5px;
+    box-sizing: border-box;
+  }
+</style>
+</head>
+<body>
+
+<table>
+  <thead>
+    <tr>
+      <th>Serial No.</th>
+      <th>Name</th>
+      <th>Student ID</th>
+      <th>Certificate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><input type="text" placeholder="Enter name" /></td>
+      <td><input type="text" placeholder="Enter student ID" /></td>
+      <td class="clickable" onclick="openImage('bmw.jpg')">BMW</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><input type="text" placeholder="Enter name" /></td>
+      <td><input type="text" placeholder="Enter student ID" /></td>
+      <td class="clickable" onclick="openImage('merc.jpg')">Mercedes Benz</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><input type="text" placeholder="Enter name" /></td>
+      <td><input type="text" placeholder="Enter student ID" /></td>
+      <td class="clickable" onclick="openImage('benz.jpg')">Benz</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><input type="text" placeholder="Enter name" /></td>
+      <td><input type="text" placeholder="Enter student ID" /></td>
+      <td class="clickable" onclick="openImage('porsche.jpg')">Porsche</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><input type="text" placeholder="Enter name" /></td>
+      <td><input type="text" placeholder="Enter student ID" /></td>
+      <td class="clickable" onclick="openImage('rr.jpg')">Rolls-Royce</td>
+    </tr>
+  </tbody>
+</table>
+
+<script>
+  function openImage(imageFileName) {
+    // Opens the image in a new tab or window
+    window.open(imageFileName, '_blank');
+  }
+</script>
+
+</body>
+</html>

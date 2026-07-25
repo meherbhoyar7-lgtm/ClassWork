@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroBot Dashboard - Mission Control</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Insights Drawer -->
+  <div id="insightsDrawer" class="fixed right-0 top-0 h-full w-[450px] z-[2000] bg-slate-900 border-l border-slate-700/50 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out">
+    <div class="flex justify-between items-center p-5 border-b border-slate-800 bg-slate-900/90 backdrop-blur">
+      <h2 class="text-lg font-bold text-white flex items-center gap-2">
+        <i data-lucide="activity" class="w-5 h-5 text-emerald-400"></i>
+        Algorithm Insights
+      </h2>
+      <button onclick="document.getElementById('insightsDrawer').classList.add('translate-x-full')" class="text-gray-400 hover:text-white transition-colors bg-slate-800 p-2 rounded-lg hover:bg-slate-700">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div class="p-6 overflow-y-auto flex-1 space-y-6">
+      <div id="insightsSummary" class="grid grid-cols-2 gap-4"></div>
+      <div class="bg-slate-800/50 border border-slate-700 rounded-lg p-4 flex-1 flex flex-col">
+        <h3 class="text-sm font-semibold text-emerald-400 mb-3 uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="code-2" class="w-4 h-4"></i> Execution Trace Log
+        </h3>
+        <div id="insightsLog" class="space-y-3 font-mono text-xs overflow-y-auto pr-2 flex-1 max-h-[500px]"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0F172A;
+      color: #E5E7EB;
+      overflow-x: hidden;
+    }
+
+    .space-grotesk {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .jetbrains-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .panel {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(16, 185, 129, 0.15);
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .panel:hover {
+      border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    .grid-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12px;
+    }
+
+    .grid-cell:hover {
+      transform: scale(1.08);
+      z-index: 30;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10B981 0%, #0D9488 100%);
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #10B981;
+    }
+
+    .badge-danger {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #EF4444;
+    }
+
+    .badge-warning {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: #F59E0B;
+    }
+
+    .stat-box {
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: 700;
+      color: #10B981;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #9CA3AF;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .header {
+      backdrop-filter: blur(10px);
+      background: rgba(15, 23, 42, 0.8);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #10B981;
+      text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .select-input, .input-field {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: #E5E7EB;
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+      transition: all 0.3s ease;
+    }
+
+    .select-input:focus, .input-field:focus {
+      outline: none;
+      border-color: #10B981;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+    }
+
+    .algo-info-card {
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    .mission-item {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid rgba(16, 185, 129, 0.1);
+      border-radius: 6px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(16, 185, 129, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10B981, #0D9488);
+      transition: width 0.3s ease;
+    }
+
+    .distribution-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 11px;
+    }
+
+    .distribution-item:last-child {
+      border-bottom: none;
+    }
+
+    .distribution-bar {
+      flex-grow: 1;
+      height: 4px;
+      background: rgba(16, 185, 129, 0.1);
+      border-radius: 2px;
+      margin: 0 8px;
+      overflow: hidden;
+    }
+
+    .distribution-fill {
+      height: 100%;
+      background: #10B981;
+    }
+
+    .tab-button {
+      padding: 8px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #9CA3AF;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .tab-button.active {
+      color: #10B981;
+      border-bottom-color: #10B981;
+      text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+    }
+
+    .icon-small {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+    }
+
+    .simulation-playback {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .algo-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid rgba(16, 185, 129, 0.1);
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+
+    .algo-list-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.05);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 12px;
+    }
+
+    .algo-list-item:hover {
+      background: rgba(16, 185, 129, 0.1);
+      padding-left: 16px;
+    }
+
+    .algo-list-item.selected {
+      background: rgba(16, 185, 129, 0.15);
+      border-left: 3px solid #10B981;
+      padding-left: 9px;
+      color: #10B981;
+      font-weight: 600;
+    }
+
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: 1fr 1fr !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      .simulation-playback {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center">
+          <i data-lucide="brain-circuit" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="space-grotesk text-xl font-bold text-white">AgroBot Dashboard</h1>
+          <p class="text-xs text-gray-400 jetbrains-mono">MISSION CONTROL SYSTEM</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+
+        <button onclick="window.location.href='/'" class="btn-secondary text-white px-4 py-2 rounded-lg text-xs font-semibold">
+          ← Home
+        </button>
+        <button onclick="window.location.href='/analytics'" class="btn-secondary text-blue-400 px-4 py-2 rounded-lg text-xs font-semibold border-blue-500/30">
+          Analytics
+        </button>
+        <button onclick="window.location.href='/diagnostics'" class="btn-secondary text-purple-400 px-4 py-2 rounded-lg text-xs font-semibold border-purple-500/30">
+          Diagnostics
+        </button>
+        <button onclick="resetSystem()" class="bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 px-4 py-2 rounded-lg text-xs font-semibold">
+          Reset Grid
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Algorithm Sub-header -->
+  <div class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-[100]">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center gap-4">
+      <div class="flex items-center gap-2 text-emerald-400 font-semibold text-xs tracking-wider uppercase shrink-0">
+        <i data-lucide="zap" class="w-4 h-4"></i>
+        Algorithm:
+      </div>
+      <div id="headerAlgoSelect" class="flex flex-wrap items-center gap-2 w-full pb-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Mission Controls Toggle -->
+  <div class="max-w-7xl mx-auto px-6 my-3 flex justify-center z-10 relative">
+    <button onclick="toggleMissionControls()" class="group flex items-center justify-center gap-3 px-8 py-3 bg-slate-900/60 backdrop-blur border border-emerald-500/30 hover:border-emerald-400/60 hover:bg-slate-800/80 rounded-full transition-all duration-300 shadow-[0_0_20px_rgba(16,185,129,0.15)] hover:shadow-[0_0_30px_rgba(16,185,129,0.3)]">
+      <i data-lucide="sliders" class="w-5 h-5 text-emerald-400"></i>
+      <span id="controlToggleText" class="text-sm font-bold tracking-widest text-white uppercase">Expand Mission Controls</span>
+      <i data-lucide="chevron-down" id="controlToggleIcon" class="w-5 h-5 text-emerald-400 transition-transform duration-300"></i>
+    </button>
+  </div>
+
+  <!-- Collapsible Control Center -->
+  <div id="missionControlsWrapper" class="overflow-hidden transition-all duration-500 max-h-0 opacity-0">
+
+    <!-- Center Panel: Grid Visualization -->
+    <div class="col-span-12 lg:col-span-8 space-y-6 relative">
+      <div class="panel p-6 relative overflow-hidden ring-1 ring-emerald-500/20 shadow-[0_0_50px_rgba(16,185,129,0.1)]">
+        
+        <!-- HUD Corners -->
+        <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-emerald-500/50 rounded-tl-lg pointer-events-none"></div>
+        <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-emerald-500/50 rounded-tr-lg pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-emerald-500/50 rounded-bl-lg pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-emerald-500/50 rounded-br-lg pointer-events-none"></div>
+
+        <div class="section-title mb-4 flex justify-between items-center w-full z-10 relative">
+          <div>
+            <i data-lucide="grid-3x3" class="icon-small"></i>
+            Field Visualization
+          </div>
+          <button onclick="toggleFullscreen()" class="btn-secondary px-2 py-1 rounded text-[10px] flex items-center gap-1">
+            <i data-lucide="maximize" class="w-3 h-3"></i> FULLSCREEN
+          </button>
+        </div>
+        <div id="gridWrapper" class="relative w-full aspect-square mb-4 border border-emerald-900 rounded-lg overflow-hidden">
+          <div id="map" class="w-full h-full z-10"></div>
+        </div>
+
+        <!-- Legend -->
+        <div class="bg-gray-900/40 rounded-lg p-3 text-xs space-y-2">
+          <div class="flex items-center gap-2">
+            <span style="font-size: 14px; line-height: 1;">🤖</span>
+            <span>Agent</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded bg-emerald-500/70"></span>
+            <span>Path Route</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded bg-red-600/90"></span>
+            <span>Obstacle</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded bg-orange-700/60"></span>
+            <span>Mud Terrain</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded bg-blue-600/60"></span>
+            <span>Water</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded bg-purple-700/60"></span>
+            <span>Slope</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded bg-emerald-950/40 border border-emerald-700/30"></span>
+            <span>Explored</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Telemetry & Analytics -->
+    <div class="col-span-12 lg:col-span-4 space-y-6">
+
+      <!-- Simulation Playback -->
+      <div class="panel p-4">
+        <div class="section-title mb-3">
+          <i data-lucide="play-circle" class="icon-small"></i>
+          Simulation Playback
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="playSimulation()" class="btn-primary py-2 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-1"><span>▶</span> Play</button>
+          <button onclick="pauseSimulation()" class="btn-secondary py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1"><span>⏸</span> Pause</button>
+          <button onclick="stopSimulation()" class="bg-red-900/40 hover:bg-red-800/60 border border-red-500/30 text-white py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1"><span>⏹</span> Stop</button>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="panel p-4">
+        <div class="section-title mb-4">
+          <i data-lucide="activity" class="icon-small"></i>
+          Mission Telemetry
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="stat-box">
+            <div class="stat-number" id="telFuel">0.0</div>
+            <div class="stat-label">Fuel (L)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number" id="telBattery">0.0</div>
+            <div class="stat-label">Battery (%)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number" id="telPayload">100%</div>
+            <div class="stat-label">Payload</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number" id="telETA">0s</div>
+            <div class="stat-label">ETA</div>
+          </div>
+        </div>
+        <div class="h-32 mt-4 relative w-full">
+          <canvas id="telemetryChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Path Statistics -->
+      <div class="panel p-4">
+        <div class="section-title mb-3">
+          <i data-lucide="chart-line" class="icon-small"></i>
+          Path Statistics
+        </div>
+        <div class="space-y-2">
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-gray-400">Path Length</span>
+            <span class="jetbrains-mono font-bold text-emerald-400" id="pathLength">0</span>
+          </div>
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-gray-400">Nodes Explored</span>
+            <span class="jetbrains-mono font-bold text-emerald-400" id="nodesExplored">0</span>
+          </div>
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-gray-400">Route Cost</span>
+            <span class="jetbrains-mono font-bold text-emerald-400" id="routeCost">0.00</span>
+          </div>
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-gray-400">Efficiency</span>
+            <span class="jetbrains-mono font-bold text-emerald-400" id="efficiency">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bayesian Risk Assessment -->
+      <div class="panel p-4">
+        <div class="section-title mb-3">
+          <i data-lucide="alert-circle" class="icon-small"></i>
+          Risk Assessment
+        </div>
+        <div class="flex justify-between items-center mb-3">
+          <span class="text-sm text-gray-400">Risk Score</span>
+          <span id="riskScore" class="badge">SAFE</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="riskProgress" style="width: 0%"></div>
+        </div>
+        
+        <div class="flex justify-between items-center mt-5 mb-4 px-2 text-[10px] font-mono text-gray-400 text-center relative">
+          <!-- Flowline -->
+          <div class="absolute top-3 left-6 right-6 h-px bg-emerald-900/50 -z-10"></div>
+          
+          <div class="flex flex-col items-center gap-1 bg-slate-900/80 px-1 rounded" id="bnWeatherNode">
+            <div class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700 shadow-lg" id="bnWeatherIcon">🌤️</div>
+            <span>Weather</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 bg-slate-900/80 px-1 rounded" id="bnSoilNode">
+            <div class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700 shadow-lg" id="bnSoilIcon">🌱</div>
+            <span>Soil</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 bg-slate-900/80 px-1 rounded" id="bnTerrainNode">
+            <div class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700 shadow-lg" id="bnTerrainIcon">⛰️</div>
+            <span>Terrain</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 bg-slate-900/80 px-1 rounded" id="bnStressNode">
+            <div class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700 shadow-lg" id="bnStressIcon">⚙️</div>
+            <span>Stress</span>
+          </div>
+        </div>
+
+        <div class="mt-3 text-xs space-y-2 border-t border-gray-700/50 pt-3">
+          <div>
+            <span class="text-gray-500">Weather</span>
+            <span id="bayesWeather" class="float-right text-emerald-400 font-mono">--</span>
+          </div>
+          <div>
+            <span class="text-gray-500">Soil Condition</span>
+            <span id="bayesSoil" class="float-right text-emerald-400 font-mono">--</span>
+          </div>
+          <div>
+            <span class="text-gray-500">Terrain Risk</span>
+            <span id="bayesTerrain" class="float-right text-emerald-400 font-mono">--</span>
+          </div>
+          <div>
+            <span class="text-gray-500">Equipment Stress</span>
+            <span id="bayesEquip" class="float-right text-emerald-400 font-mono">--</span>
+          </div>
+        </div>
+        <div id="bayesAdvice" class="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2 mt-3 text-xs text-amber-200">
+          No mission data available
+        </div>
+      </div>
+
+      <!-- System Log -->
+      <div class="panel p-4">
+        <div class="section-title mb-3">
+          <i data-lucide="terminal" class="icon-small"></i>
+          System Log
+        </div>
+        <div id="systemLog" class="bg-gray-950/40 p-2 rounded text-xs jetbrains-mono text-gray-500">
+          <div class="text-emerald-400/50 mb-1">System initialized.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <!-- Mission Controls Toggle -->
+  <div class="max-w-7xl mx-auto px-6 mt-4 flex justify-center z-10 relative">
+    <button onclick="toggleMissionControls()" class="group flex items-center justify-center gap-3 px-8 py-3 bg-slate-900/60 backdrop-blur border border-emerald-500/30 hover:border-emerald-400/60 hover:bg-slate-800/80 rounded-full transition-all duration-300 shadow-[0_0_20px_rgba(16,185,129,0.15)] hover:shadow-[0_0_30px_rgba(16,185,129,0.3)]">
+      <i data-lucide="sliders" class="w-5 h-5 text-emerald-400"></i>
+      <span id="controlToggleText" class="text-sm font-bold tracking-widest text-white uppercase">Expand Mission Controls</span>
+      <i data-lucide="chevron-down" id="controlToggleIcon" class="w-5 h-5 text-emerald-400 transition-transform duration-300"></i>
+    </button>
+  </div>
+
+  <!-- Collapsible Control Center -->
+  <div id="missionControlsWrapper" class="overflow-hidden transition-all duration-500 max-h-0 opacity-0">
+<div class="max-w-7xl mx-auto px-6 pt-6 pb-2">
+    <!-- Top Control Panel (formerly Left Panel) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      
+      <!-- Fleet Selection -->
+      <div class="panel p-4">
+        <div class="section-title">
+          <i data-lucide="bot" class="icon-small"></i>
+          Fleet Deployment
+        </div>
+        <select id="agentSelect" class="select-input w-full mb-3" onchange="appState.agent = this.value; renderGrid();">
+          <option value="ground_bot" selected>🤖 Ground Bot (Tractor)</option>
+          <option value="aerial_drone">🚁 Aerial Drone</option>
+        </select>
+        <div class="algo-info-card text-gray-400">Select which autonomous agent to dispatch.</div>
+      </div>
+
+      <!-- Environmental Sandbox -->
+      <div class="panel p-4 border-yellow-500/30">
+        <div class="section-title text-yellow-500">
+          <i data-lucide="cloud-lightning" class="icon-small"></i>
+          Environment Sandbox
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <button onclick="triggerSandboxEvent('flood')" class="btn-secondary py-2 text-xs font-semibold text-blue-400 border-blue-500/30 rounded">Flash Flood</button>
+          <button onclick="triggerSandboxEvent('drought')" class="btn-secondary py-2 text-xs font-semibold text-orange-400 border-orange-500/30 rounded">Drought</button>
+        </div>
+      </div>
+
+      <!-- Mission Assignment -->
+      <div class="panel p-4">
+        <div class="section-title">
+          <i data-lucide="target" class="icon-small"></i>
+          Mission Selection
+        </div>
+        <select id="missionSelect" class="select-input w-full mb-3" onchange="handleMissionSelect(this.value)">
+          <option value="">-- Select Mission --</option>
+          <option value="irrigate">💧 Irrigation Hub</option>
+          <option value="seed">🌱 Seeding Zone</option>
+          <option value="harvest">🌾 Harvest Depot</option>
+          <option value="pesticide">🧪 Pesticide Station</option>
+          <option value="fertilize">⚗️ Fertilizer Mixer</option>
+          <option value="till">⛏️ Tilling Site</option>
+          <option value="weed">🌿 Weed Control</option>
+          <option value="monitor">🛸 Drone Scan Node</option>
+          <option value="custom">⚙️ Custom Mission</option>
+        </select>
+        <div id="missionInfo" class="algo-info-card text-gray-400">Select a mission to see details</div>
+      </div>
+
+      <!-- Algorithm details are now shown in Insights modal -->
+      <!-- Grid Configuration -->
+      <div class="panel p-4">
+        <div class="section-title">
+          <i data-lucide="settings" class="icon-small"></i>
+          Configuration
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs text-gray-400 mb-1 block">Paint Tool</label>
+            <select id="paintSelect" class="select-input w-full" onchange="appState.paintMode = parseInt(this.value)">
+              <option value="100">🟢 Set Start Position</option>
+              <option value="101">🎯 Set Target Position</option>
+              <option value="99">📍 Set Waypoint</option>
+              <option value="1">🧱 Obstacle</option>
+              <option value="0">⬜ Empty Space</option>
+              <option value="10">🟤 Mud (Light)</option>
+              <option value="11">🟤 Mud (Deep)</option>
+              <option value="12">💧 Water</option>
+              <option value="13">⛰️ Slope</option>
+            </select>
+            <p class="text-[10px] text-gray-500 mt-1">Click on the map to set positions or paint</p>
+          </div>
+          <div class="border-t border-gray-700/50 my-3"></div>
+          <button onclick="detectLocation()" class="btn-primary w-full py-2 rounded-lg text-xs font-semibold text-white mb-3 flex items-center justify-center gap-2">
+            <i data-lucide="map-pin" class="w-4 h-4"></i> Detect My Location
+          </button>
+          
+          <div class="space-y-2">
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Start Coordinates (Row, Col)</label>
+              <div class="flex gap-1">
+                <input type="number" id="inputStartRow" class="input-field w-full text-[10px] p-1" placeholder="Row (0-11)" min="0" max="11" step="1">
+                <input type="number" id="inputStartCol" class="input-field w-full text-[10px] p-1" placeholder="Col (0-11)" min="0" max="11" step="1">
+                <button onclick="setCoordinatesFromInput('start')" class="btn-secondary px-2 rounded text-[10px]">Set</button>
+              </div>
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Target Coordinates (Row, Col)</label>
+              <div class="flex gap-1">
+                <input type="number" id="inputTargetRow" class="input-field w-full text-[10px] p-1" placeholder="Row (0-11)" min="0" max="11" step="1">
+                <input type="number" id="inputTargetCol" class="input-field w-full text-[10px] p-1" placeholder="Col (0-11)" min="0" max="11" step="1">
+                <button onclick="setCoordinatesFromInput('target')" class="btn-secondary px-2 rounded text-[10px]">Set</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Waypoint Queue -->
+      <div class="panel p-4">
+        <div class="section-title">
+          <i data-lucide="map-pin" class="icon-small"></i>
+          Waypoint Queue
+        </div>
+        <div class="space-y-2 mb-3">
+          <button onclick="addWaypoint()" class="btn-primary w-full py-2 rounded-lg text-xs font-semibold text-white">
+            + Add Waypoint
+          </button>
+          <button onclick="clearWaypoints()" class="btn-secondary w-full py-2 rounded-lg text-xs font-semibold">
+            Clear All
+          </button>
+        </div>
+        <div id="waypointList" class="border border-white/5 rounded-lg p-2">
+          <p class="text-xs text-gray-500 text-center py-4">No waypoints added</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="panel p-4 space-y-3">
+        <button onclick="executeSinglePath()" class="btn-primary w-full py-3 rounded-lg text-sm font-bold text-white flex items-center justify-center gap-2">
+          <i data-lucide="play" class="w-4 h-4"></i>
+          Execute Single Path
+        </button>
+        <button onclick="executeMultiPath()" class="btn-primary w-full py-3 rounded-lg text-sm font-bold text-white flex items-center justify-center gap-2">
+          <i data-lucide="route" class="w-4 h-4"></i>
+          Execute Multi-Waypoint
+        </button>
+      </div>
+    </div>
+  </div>
+
+    </div>
+
+
+  <script>
+    const GRID_SIZE = 12;
+    let appState = {
+      grid: [],
+      agent: "ground_bot",
+      startPos: [0, 0],
+      targetPos: [9, 3],
+      robot: [0, 0],
+      currentPath: [],
+      exploredNodes: [],
+      currentAlgorithm: "A* Threading",
+      waypoints: [],
+      playbackIndex: 0,
+      playbackTimer: null,
+      algorithms: {},
+      paintMode: 100, // Default to set start
+      isMouseDown: false
+    };
+    
+    async function triggerSandboxEvent(event) {
+      logSystemMessage(`Triggering sandbox event: ${event}`);
+      try {
+        const res = await fetch('/api/environment_event', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ event })
+        });
+        const data = await res.json();
+        appState.grid = data.grid;
+        renderGrid();
+        logSystemMessage(`Event ${event} deployed.`);
+      } catch (e) {
+        logSystemMessage(`Error: ${e.message}`);
+      }
+    }
+
+    let telChart = null;
+    let leafletMap = null;
+    let mapRectangles = [];
+    let pathPolyline = null;
+    let exploredPolylines = [];
+    let fleetMarkers = [];
+    let startMarker = null;
+    let targetMarker = null;
+    let waypointMarkers = [];
+    let cellEmojiMarkers = [];
+
+    let MAP_BOUNDS = {
+      southWest: [36.75, -119.76],
+      northEast: [36.755, -119.755]
+    };
+
+    // Initialize Charts
+    function initCharts() {
+      const ctx = document.getElementById('telemetryChart').getContext('2d');
+      telChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Start'],
+          datasets: [
+            { label: 'Fuel Usage', data: [0], borderColor: '#10B981', tension: 0.4 },
+            { label: 'Battery Drain', data: [0], borderColor: '#f59e0b', tension: 0.4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { 
+            x: { display: false }, 
+            y: { display: false, beginAtZero: true } 
+          }
+        }
+      });
+      
+      window.addEventListener('mouseup', () => { appState.isMouseDown = false; });
+    }
+
+    // Initialize
+    async function init() {
+      initCharts();
+      initMap();
+      await loadAlgorithms();
+      await syncState();
+      renderGrid();
+      logSystemMessage("Dashboard initialized successfully");
+      if (window.lucide) lucide.createIcons();
+      document.addEventListener('fullscreenchange', () => {
+        setTimeout(() => {
+          if (leafletMap) leafletMap.invalidateSize();
+        }, 100);
+      });
+    }
+
+    // Load algorithms
+    async function loadAlgorithms() {
+      try {
+        const res = await fetch('/api/algorithms');
+        appState.algorithms = await res.json();
+        renderAlgorithmList();
+      } catch (e) {
+        logSystemMessage("Failed to load algorithms: " + e.message);
+      }
+    }
+
+    // Sync state
+    async function syncState() {
+      try {
+        const res = await fetch('/api/state');
+        const data = await res.json();
+        appState.grid = data.grid;
+        appState.fleet = data.fleet;
+        if (appState.fleet && appState.fleet[appState.agent]) {
+          appState.startPos = appState.fleet[appState.agent].pos;
+        }
+        appState.targets = data.targets || {};
+        renderGrid();
+      } catch (e) {
+        logSystemMessage("State sync error: " + e.message);
+      }
+    }
+
+    function handleMissionSelect(missionId) {
+      const infoBox = document.getElementById("missionInfo");
+      if (!missionId || missionId === "custom") {
+        infoBox.innerHTML = "Custom Mission: Set your own target coordinates or use waypoints.";
+        return;
+      }
+      if (appState.targets && appState.targets[missionId]) {
+        const t = appState.targets[missionId];
+        appState.targetPos = [t.pos[0], t.pos[1]];
+        infoBox.innerHTML = `<strong class="text-emerald-400">${t.label} ${t.emoji}</strong><br>Target auto-set to [${t.pos[0]}, ${t.pos[1]}]. Environment costs adjusted.`;
+        renderGrid();
+        logSystemMessage(`Mission selected: ${t.label}. Target set to [${t.pos[0]}, ${t.pos[1]}]`);
+      }
+    }
+
+    function initMap() {
+      leafletMap = L.map('map', {
+        zoomControl: true,
+        dragging: true,
+        scrollWheelZoom: true,
+        doubleClickZoom: true,
+        boxZoom: true,
+        keyboard: true,
+        attributionControl: false
+      });
+      
+      const bounds = L.latLngBounds(MAP_BOUNDS.southWest, MAP_BOUNDS.northEast);
+      leafletMap.fitBounds(bounds);
+
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri'
+      }).addTo(leafletMap);
+      
+      for (let r = 0; r < GRID_SIZE; r++) {
+        mapRectangles[r] = [];
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cellBounds = getCellBounds(r, c);
+          const rect = L.rectangle(cellBounds, {
+            color: '#fff',
+            weight: 1,
+            opacity: 0.1,
+            fillColor: '#000',
+            fillOpacity: 0.1
+          }).addTo(leafletMap);
+          
+          rect.on('mousedown', () => { appState.isMouseDown = true; paintCell(r, c); });
+          rect.on('mouseover', () => { if (appState.isMouseDown) paintCell(r, c); });
+          mapRectangles[r][c] = rect;
+        }
+      }
+    }
+
+    function getCellBounds(r, c) {
+      const latStep = (MAP_BOUNDS.northEast[0] - MAP_BOUNDS.southWest[0]) / GRID_SIZE;
+      const lngStep = (MAP_BOUNDS.northEast[1] - MAP_BOUNDS.southWest[1]) / GRID_SIZE;
+      const sLat = MAP_BOUNDS.northEast[0] - (r + 1) * latStep;
+      const nLat = MAP_BOUNDS.northEast[0] - r * latStep;
+      const wLng = MAP_BOUNDS.southWest[1] + c * lngStep;
+      const eLng = MAP_BOUNDS.southWest[1] + (c + 1) * lngStep;
+      return [[sLat, wLng], [nLat, eLng]];
+    }
+    
+    function getCellCenter(r, c) {
+      const bounds = getCellBounds(r, c);
+      return [(bounds[0][0] + bounds[1][0]) / 2, (bounds[0][1] + bounds[1][1]) / 2];
+    }
+
+    // Mathematical conversions
+    function detectLocation() {
+      if (!navigator.geolocation) {
+        logSystemMessage("Geolocation is not supported by your browser");
+        return;
+      }
+      logSystemMessage("Detecting location...");
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          updateMapBounds(lat, lng);
+          logSystemMessage(`Location detected: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+        },
+        (error) => {
+          logSystemMessage("Geolocation error: " + error.message);
+        }
+      );
+    }
+
+    function updateMapBounds(centerLat, centerLng) {
+      // Create a roughly 500x500 meter bounding box
+      const latOffset = 0.0025;
+      const lngOffset = 0.0025;
+      
+      MAP_BOUNDS = {
+        southWest: [centerLat - latOffset, centerLng - lngOffset],
+        northEast: [centerLat + latOffset, centerLng + lngOffset]
+      };
+      
+      const bounds = L.latLngBounds(MAP_BOUNDS.southWest, MAP_BOUNDS.northEast);
+      leafletMap.fitBounds(bounds);
+      
+      // Update rectangles
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cellBounds = getCellBounds(r, c);
+          mapRectangles[r][c].setBounds(cellBounds);
+        }
+      }
+      
+      renderGrid();
+    }
+
+    function setCoordinatesFromInput(type) {
+      const rowInput = document.getElementById(type === 'start' ? 'inputStartRow' : 'inputTargetRow').value;
+      const colInput = document.getElementById(type === 'start' ? 'inputStartCol' : 'inputTargetCol').value;
+      
+      if (rowInput === "" || colInput === "") return;
+      
+      let r = parseInt(rowInput);
+      let c = parseInt(colInput);
+      
+      r = Math.max(0, Math.min(GRID_SIZE - 1, r));
+      c = Math.max(0, Math.min(GRID_SIZE - 1, c));
+      
+      const gridPos = [r, c];
+      
+      if (type === 'start') {
+        appState.startPos = gridPos;
+        appState.robot = gridPos;
+      } else {
+        appState.targetPos = gridPos;
+      }
+      renderGrid();
+    }
+
+    // Initialize selectors (empty now)
+    function initSelectors() {}
+
+    // Render algorithm list
+    function renderAlgorithmList() {
+      const container = document.getElementById("headerAlgoSelect");
+      container.innerHTML = "";
+      Object.entries(appState.algorithms).forEach(([key, algo]) => {
+        const btn = document.createElement("button");
+        const isSelected = key === appState.currentAlgorithm;
+        btn.className = `px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all whitespace-nowrap border ${
+          isSelected 
+            ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50 shadow-[0_0_10px_rgba(16,185,129,0.2)]' 
+            : 'bg-slate-800/80 text-gray-400 border-slate-700/50 hover:bg-slate-700 hover:text-gray-300'
+        }`;
+        btn.innerText = algo.name;
+        btn.onclick = () => selectAlgorithm(key);
+        container.appendChild(btn);
+      });
+    }
+
+    // Select algorithm
+    function selectAlgorithm(name) {
+      appState.currentAlgorithm = name;
+      logSystemMessage(`Algorithm changed to: ${appState.algorithms[name].name}`);
+      renderAlgorithmList(); // Re-render to update selected state styling
+      openInsightsDrawer(); // Open drawer when they click an algorithm
+    }
+
+    // Show insights drawer
+    function openInsightsDrawer() {
+      const drawer = document.getElementById('insightsDrawer');
+      drawer.classList.remove('translate-x-full');
+      
+      const trace = appState.lastTrace;
+      if (!trace || trace.type !== appState.currentAlgorithm) {
+        document.getElementById('insightsSummary').innerHTML = `<div class="col-span-2 p-4 text-center text-gray-500 text-sm">Execute <b>${appState.currentAlgorithm}</b> to generate insights data.</div>`;
+        document.getElementById('insightsLog').innerHTML = '';
+        return;
+      }
+      
+      let summaryHtml = `<div class="p-4 bg-slate-800 rounded-lg"><div class="text-gray-400 text-xs">Algorithm Type</div><div class="font-bold text-lg text-emerald-400">${trace.type}</div></div>`;
+      
+      if (trace.nodes_evaluated !== undefined) {
+        summaryHtml += `<div class="p-4 bg-slate-800 rounded-lg"><div class="text-gray-400 text-xs">Nodes Evaluated</div><div class="font-bold text-lg">${trace.nodes_evaluated}</div></div>`;
+      }
+      if (trace.pruned !== undefined) {
+        summaryHtml += `<div class="p-4 bg-slate-800 rounded-lg border border-orange-500/30"><div class="text-gray-400 text-xs text-orange-400">Branches Pruned</div><div class="font-bold text-lg text-orange-400">${trace.pruned}</div></div>`;
+      }
+      if (trace.max_depth !== undefined) {
+        summaryHtml += `<div class="p-4 bg-slate-800 rounded-lg"><div class="text-gray-400 text-xs">Search Depth Limit</div><div class="font-bold text-lg">${trace.max_depth}</div></div>`;
+      }
+      if (trace.constraints_checked !== undefined) {
+        summaryHtml += `<div class="p-4 bg-slate-800 rounded-lg"><div class="text-gray-400 text-xs">Constraints Checked</div><div class="font-bold text-lg">${trace.constraints_checked}</div></div>`;
+      }
+      
+      document.getElementById('insightsSummary').innerHTML = summaryHtml;
+      
+      const logContainer = document.getElementById('insightsLog');
+      if (trace.steps && trace.steps.length > 0) {
+        logContainer.innerHTML = trace.steps.map((s, i) => {
+          let str = `[Step ${i}] `;
+          if (s.node) str += `Node (${s.node[0]}, ${s.node[1]}) `;
+          if (s.agent) str += `Agent: <span class="${s.agent==='MAX'?'text-blue-400':'text-red-400'} font-bold">${s.agent}</span> `;
+          if (s.g !== undefined) str += `| g(n)=${s.g} h(n)=${s.h} f(n)=${s.f} `;
+          const borderCol = s.action && s.action.includes('Pruned') ? 'border-orange-500' : 'border-slate-700';
+          if (s.action) str += `| <span class="${s.action.includes('Pruned')?'text-orange-400':'text-gray-400'}">${s.action}</span>`;
+          if (s.chosen_next) str += `| Chose Next: (${s.chosen_next[0]}, ${s.chosen_next[1]}) h=${s.h} `;
+          if (s.alpha !== undefined) str += `| α=${s.alpha} β=${s.beta} `;
+          return `<div class="p-2 bg-slate-900/50 rounded border-l-2 ${borderCol}">${str}</div>`;
+        }).join('');
+      } else {
+        logContainer.innerHTML = `<div class="text-gray-500 italic p-2">No detailed trace steps recorded.</div>`;
+      }
+      
+      modal.classList.remove('hidden');
+    }
+
+    // Render grid using Leaflet map Rectangles
+    function renderGrid() {
+      if (!leafletMap) return;
+      const exploredSet = new Set(appState.exploredNodes.map(p => `${p[0]},${p[1]}`));
+      
+      if (typeof cellEmojiMarkers !== 'undefined') {
+        cellEmojiMarkers.forEach(m => leafletMap.removeLayer(m));
+      }
+      cellEmojiMarkers = [];
+      
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const val = appState.grid[r][c];
+          const rect = mapRectangles[r][c];
+          const isExplored = exploredSet.has(`${r},${c}`);
+          
+          let fillColor = '#000';
+          let fillOpacity = 0.0;
+          let color = '#ffffff';
+          let weight = 1;
+          let opacity = 0.05;
+          let emoji = '';
+          let emojiSize = 24;
+          
+          if (val === 1) { // Obstacle
+            fillColor = '#ef4444'; fillOpacity = 0.15; color = '#ef4444'; opacity = 0.3; emoji = '🧱'; emojiSize = 26;
+          } else if (val >= 2 && val <= 9) {
+            fillColor = '#3b82f6'; fillOpacity = 0.15; color = '#3b82f6'; opacity = 0.3; emojiSize = 26;
+            if (val === 2) emoji = '💧';
+            else if (val === 3) emoji = '🌱';
+            else if (val === 4) emoji = '🧪';
+            else if (val === 5) emoji = '🌾';
+            else if (val === 6) emoji = '⚗️';
+            else if (val === 7) emoji = '⛏️';
+            else if (val === 8) emoji = '🌿';
+            else if (val === 9) emoji = '🛸';
+          } else if (val === 10) { // Mud Light
+            fillColor = '#d97706'; fillOpacity = 0.15; color = '#d97706'; opacity = 0.2; emoji = '🟤'; emojiSize = 20;
+          } else if (val === 11) { // Mud Deep
+            fillColor = '#b45309'; fillOpacity = 0.25; color = '#b45309'; opacity = 0.3; emoji = '🟤'; emojiSize = 24;
+          } else if (val === 12) { // Water
+            fillColor = '#0ea5e9'; fillOpacity = 0.15; color = '#0ea5e9'; opacity = 0.3; emoji = '💧'; emojiSize = 24;
+          } else if (val === 13) { // Slope
+            fillColor = '#8b5cf6'; fillOpacity = 0.15; color = '#8b5cf6'; opacity = 0.3; emoji = '⛰️'; emojiSize = 24;
+          } else if (isExplored) {
+            fillColor = '#10b981'; fillOpacity = 0.15; color = '#10b981'; opacity = 0.4;
+          }
+          
+          rect.setStyle({ fillColor, fillOpacity, color, weight, opacity });
+
+          if (emoji) {
+            const center = getCellCenter(r, c);
+            const icon = L.divIcon({
+              html: `<div style="font-size: ${emojiSize}px; line-height: 1; text-align: center; display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.6)); pointer-events: none; opacity: 0.95;">${emoji}</div>`,
+              className: 'custom-icon',
+              iconSize: [30, 30],
+              iconAnchor: [15, 15]
+            });
+            const m = L.marker(center, { icon: icon, interactive: false }).addTo(leafletMap);
+            cellEmojiMarkers.push(m);
+          }
+        }
+      }
+      
+      // Update Markers
+      if (startMarker) leafletMap.removeLayer(startMarker);
+      if (targetMarker) leafletMap.removeLayer(targetMarker);
+      fleetMarkers.forEach(m => leafletMap.removeLayer(m));
+      fleetMarkers = [];
+      waypointMarkers.forEach(m => leafletMap.removeLayer(m));
+      waypointMarkers = [];
+      
+      // Start Marker
+      if (appState.startPos) {
+        const center = getCellCenter(appState.startPos[0], appState.startPos[1]);
+        startMarker = L.circleMarker(center, {
+          color: '#10B981', fillColor: '#10B981', fillOpacity: 0.8, radius: 6
+        }).addTo(leafletMap);
+        
+        const inRow = document.getElementById('inputStartRow');
+        const inCol = document.getElementById('inputStartCol');
+        if (inRow && inCol) {
+          inRow.value = appState.startPos[0];
+          inCol.value = appState.startPos[1];
+        }
+      }
+      
+      // Target Marker
+      if (appState.targetPos) {
+        const center = getCellCenter(appState.targetPos[0], appState.targetPos[1]);
+        targetMarker = L.circleMarker(center, {
+          color: '#EF4444', fillColor: '#EF4444', fillOpacity: 0.8, radius: 6
+        }).addTo(leafletMap);
+        
+        const inRow = document.getElementById('inputTargetRow');
+        const inCol = document.getElementById('inputTargetCol');
+        if (inRow && inCol) {
+          inRow.value = appState.targetPos[0];
+          inCol.value = appState.targetPos[1];
+        }
+      }
+      
+      // Fleet Markers
+      if (appState.fleet) {
+        for (const [agentId, data] of Object.entries(appState.fleet)) {
+          const center = getCellCenter(data.pos[0], data.pos[1]);
+          const isSelected = (agentId === appState.agent);
+          
+          let glowHtml = '';
+          if (isSelected) {
+            glowHtml = `
+              <div class="absolute inset-0 rounded-full bg-emerald-400/30 animate-ping"></div>
+              <div class="absolute inset-0 rounded-full bg-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.5)]"></div>
+            `;
+          } else {
+            glowHtml = `
+              <div class="absolute inset-0 rounded-full bg-gray-500/20 shadow-[0_0_10px_rgba(100,100,100,0.3)]"></div>
+            `;
+          }
+
+          const icon = L.divIcon({
+            html: `
+              <div style="position: relative; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; opacity: ${isSelected ? 1.0 : 0.6}">
+                ${glowHtml}
+                <div style="font-size: 28px; line-height: 1; text-align: center; filter: drop-shadow(0px 4px 8px rgba(0,0,0,0.8)); z-index: 10;">${data.emoji}</div>
+              </div>
+            `,
+            className: 'custom-fleet-icon',
+            iconSize: [40, 40],
+            iconAnchor: [20, 20]
+          });
+          const m = L.marker(center, { icon: icon, zIndexOffset: isSelected ? 1000 : 900 }).addTo(leafletMap);
+          fleetMarkers.push(m);
+        }
+      }
+      
+      // Waypoint Markers
+      appState.waypoints.forEach((wp, i) => {
+        const m = L.circleMarker(getCellCenter(wp[0], wp[1]), {
+          color: '#34d399', fillColor: '#059669', fillOpacity: 0.8, radius: 5
+        }).addTo(leafletMap).bindTooltip(`WP ${i+1}`, {permanent: true, direction: 'right'});
+        waypointMarkers.push(m);
+      });
+      
+      // Update Path Polyline
+      if (pathPolyline) leafletMap.removeLayer(pathPolyline);
+      if (appState.currentPath.length > 0) {
+        const latLngs = appState.currentPath.map(p => getCellCenter(p[0], p[1]));
+        pathPolyline = L.polyline(latLngs, { color: '#10B981', weight: 5, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(leafletMap);
+      }
+    }
+
+    // Paint cell
+    async function paintCell(r, c) {
+      if (appState.paintMode === 100) { // Set Start
+        appState.startPos = [r, c];
+        appState.robot = [r, c];
+        renderGrid();
+        return;
+      }
+      if (appState.paintMode === 101) { // Set Target
+        appState.targetPos = [r, c];
+        renderGrid();
+        return;
+      }
+      if (appState.paintMode === 99) { // Set Waypoint
+        const wpIndex = appState.waypoints.findIndex(wp => wp[0] === r && wp[1] === c);
+        if (wpIndex === -1) {
+          appState.waypoints.push([r, c]);
+        } else {
+          appState.waypoints.splice(wpIndex, 1);
+        }
+        renderWaypoints();
+        renderGrid();
+        return;
+      }
+      if (appState.grid[r][c] === appState.paintMode) return;
+      
+      // Clear current path if the grid is edited
+      appState.currentPath = [];
+      appState.exploredNodes = [];
+      
+      appState.grid[r][c] = appState.paintMode;
+      renderGrid();
+      
+      try {
+        await fetch('/api/update_cell', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ row: r, col: c, value: appState.paintMode })
+        });
+      } catch(e) {
+        logSystemMessage("Paint error: " + e.message);
+      }
+    }
+
+    // Execute single path
+    async function executeSinglePath() {
+      const sx = appState.startPos[0];
+      const sy = appState.startPos[1];
+      const gx = appState.targetPos[0];
+      const gy = appState.targetPos[1];
+      const diag = false;
+      const mission = document.getElementById("missionSelect").value || "custom";
+
+      logSystemMessage(`Executing ${appState.currentAlgorithm}...`);
+
+      try {
+        const res = await fetch('/api/plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            algorithm: appState.currentAlgorithm,
+            start: [sx, sy],
+            goal: [gx, gy],
+            diagonal: diag,
+            mission: mission,
+            agent: appState.agent
+          })
+        });
+        const data = await res.json();
+        appState.currentPath = data.path || [];
+        appState.exploredNodes = data.explored || [];
+        appState.playbackIndex = 0;
+        updateTelemetry(data.telemetry);
+        if (data.bayesian) updateBayesian(data.bayesian);
+        if (data.trace) appState.lastTrace = data.trace;
+        renderGrid();
+        logSystemMessage(`Path computed: ${appState.currentPath.length} nodes`);
+        openInsightsDrawer();
+      } catch (e) {
+        logSystemMessage("Error: " + e.message);
+      }
+    }
+
+    // Update telemetry
+    function updateTelemetry(t) {
+      if (!t) return;
+      document.getElementById("telFuel").innerText = t.fuel.toFixed(1);
+      document.getElementById("telBattery").innerText = t.battery.toFixed(1);
+      document.getElementById("telPayload").innerText = t.payload.toFixed(0) + "%";
+      document.getElementById("telETA").innerText = t.eta.toFixed(0) + "s";
+      document.getElementById("pathLength").innerText = appState.currentPath.length;
+      document.getElementById("nodesExplored").innerText = appState.exploredNodes.length;
+      document.getElementById("routeCost").innerText = t.cost.toFixed(2);
+      const eff = appState.exploredNodes.length > 0 ? 
+        Math.round(100 * appState.currentPath.length / appState.exploredNodes.length) : 0;
+      document.getElementById("efficiency").innerText = eff + "%";
+
+      // Insights drawer opens automatically in executeSinglePath()
+      if (telChart) {
+        telChart.data.labels.push('Step');
+        if(telChart.data.labels.length > 20) telChart.data.labels.shift();
+        
+        telChart.data.datasets[0].data.push(t.fuel);
+        if(telChart.data.datasets[0].data.length > 20) telChart.data.datasets[0].data.shift();
+        
+        telChart.data.datasets[1].data.push(t.battery);
+        if(telChart.data.datasets[1].data.length > 20) telChart.data.datasets[1].data.shift();
+        
+        telChart.update();
+      }
+    }
+
+    // Update Bayesian
+    function updateBayesian(b) {
+      document.getElementById("riskProgress").style.width = Math.min(100, b.risk_score) + "%";
+      const safety = b.route_safety.map.toUpperCase();
+      document.getElementById("riskScore").innerText = safety;
+      if (safety === "SAFE") {
+        document.getElementById("riskScore").className = "badge";
+      } else if (safety === "CAUTION") {
+        document.getElementById("riskScore").className = "badge badge-warning";
+      } else {
+        document.getElementById("riskScore").className = "badge badge-danger";
+      }
+
+      document.getElementById("bayesWeather").innerText = b.weather.toUpperCase();
+      document.getElementById("bayesSoil").innerText = b.soil_wetness.map.toUpperCase();
+      document.getElementById("bayesTerrain").innerText = b.terrain_risk.map.toUpperCase();
+      document.getElementById("bayesEquip").innerText = b.equipment_stress.map.toUpperCase();
+      document.getElementById("bayesAdvice").innerText = b.advice;
+
+      // Update Bayesian Network Flow Visuals
+      const wIcon = b.weather === 'rainy' ? '🌧️' : (b.weather === 'dry' ? '☀️' : '🌥️');
+      const wColor = b.weather === 'rainy' ? '#3b82f6' : (b.weather === 'dry' ? '#f59e0b' : '#9ca3af');
+      document.getElementById("bnWeatherIcon").innerText = wIcon;
+      document.getElementById("bnWeatherIcon").style.borderColor = wColor;
+      document.getElementById("bnWeatherNode").style.color = wColor;
+
+      const sColor = b.soil_wetness.map === 'saturated' ? '#3b82f6' : (b.soil_wetness.map === 'dry' ? '#f59e0b' : '#10b981');
+      document.getElementById("bnSoilIcon").style.borderColor = sColor;
+      document.getElementById("bnSoilNode").style.color = sColor;
+
+      const tColor = b.terrain_risk.map === 'high' ? '#ef4444' : (b.terrain_risk.map === 'medium' ? '#f59e0b' : '#10b981');
+      document.getElementById("bnTerrainIcon").style.borderColor = tColor;
+      document.getElementById("bnTerrainNode").style.color = tColor;
+
+      const eColor = b.equipment_stress.map === 'high' ? '#ef4444' : (b.equipment_stress.map === 'moderate' ? '#f59e0b' : '#10b981');
+      document.getElementById("bnStressIcon").style.borderColor = eColor;
+      document.getElementById("bnStressNode").style.color = eColor;
+    }
+
+    // Add waypoint
+    function addWaypoint() {
+      appState.waypoints.push([...appState.targetPos]);
+      renderWaypoints();
+      renderGrid();
+    }
+
+    // Clear waypoints
+    function clearWaypoints() {
+      appState.waypoints = [];
+      renderWaypoints();
+      renderGrid();
+    }
+
+    // Render waypoints
+    function renderWaypoints() {
+      const list = document.getElementById("waypointList");
+      if (appState.waypoints.length === 0) {
+        list.innerHTML = '<p class="text-xs text-gray-500 text-center py-4">No waypoints added</p>';
+        return;
+      }
+      list.innerHTML = appState.waypoints.map((wp, i) => `
+        <div class="mission-item">
+          <span>#${i + 1}: [${wp[0]}, ${wp[1]}]</span>
+          <button onclick="appState.waypoints.splice(${i},1);renderWaypoints();renderGrid()" class="text-red-400 hover:text-red-300">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // Execute multi-waypoint
+    async function executeMultiPath() {
+      if (appState.waypoints.length === 0) {
+        logSystemMessage("Error: No waypoints added");
+        return;
+      }
+
+      const sx = appState.startPos[0];
+      const sy = appState.startPos[1];
+      const diag = false;
+      const mission = document.getElementById("missionSelect").value || "custom";
+
+      logSystemMessage(`Computing multi-waypoint route...`);
+
+      try {
+        const res = await fetch('/api/mission_plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            algorithm: appState.currentAlgorithm,
+            start: [sx, sy],
+            diagonal: diag,
+            mission: mission,
+            waypoints: appState.waypoints,
+            agent: appState.agent
+          })
+        });
+        const data = await res.json();
+        appState.currentPath = data.path || [];
+        appState.exploredNodes = data.explored || [];
+        appState.playbackIndex = 0;
+        updateTelemetry(data.telemetry);
+        if (data.bayesian) updateBayesian(data.bayesian);
+        renderGrid();
+        logSystemMessage(`Multi-route computed: ${appState.currentPath.length} nodes`);
+      } catch (e) {
+        logSystemMessage("Error: " + e.message);
+      }
+    }
+
+    // Playback controls
+    function playSimulation() {
+      if (appState.playbackTimer || appState.currentPath.length === 0) return;
+      appState.playbackTimer = setInterval(() => {
+        if (appState.playbackIndex >= appState.currentPath.length) {
+          clearInterval(appState.playbackTimer);
+          appState.playbackTimer = null;
+          logSystemMessage("Simulation completed");
+          return;
+        }
+        appState.robot = appState.currentPath[appState.playbackIndex];
+        appState.playbackIndex++;
+        renderGrid();
+      }, 150);
+    }
+
+    function pauseSimulation() {
+      if (appState.playbackTimer) {
+        clearInterval(appState.playbackTimer);
+        appState.playbackTimer = null;
+      }
+    }
+
+    function stopSimulation() {
+      pauseSimulation();
+      appState.playbackIndex = 0;
+      appState.robot = appState.currentPath.length > 0 ? appState.currentPath[0] : appState.startPos;
+      renderGrid();
+    }
+
+    function stepSimulation() {
+      pauseSimulation();
+      if (appState.playbackIndex < appState.currentPath.length) {
+        appState.robot = appState.currentPath[appState.playbackIndex];
+        appState.playbackIndex++;
+        renderGrid();
+      }
+    }
+
+    function toggleFullscreen() {
+      const elem = document.getElementById("gridWrapper");
+      elem.style.backgroundColor = "#0F172A";
+      if (!document.fullscreenElement) {
+        if (elem.requestFullscreen) elem.requestFullscreen();
+        else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+        else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        else if (document.msExitFullscreen) document.msExitFullscreen();
+      }
+    }
+
+    // Reset system
+    async function resetSystem() {
+      try {
+        const res = await fetch('/api/reset', { method: 'POST' });
+        const data = await res.json();
+        appState.grid = data.grid;
+        appState.robot = data.robot;
+        appState.currentPath = [];
+        appState.exploredNodes = [];
+        appState.playbackIndex = 0;
+        renderGrid();
+        logSystemMessage("Grid reset successfully");
+      } catch (e) {
+        logSystemMessage("Reset error: " + e.message);
+      }
+    }
+
+    // System logger
+    function logSystemMessage(msg) {
+      const log = document.getElementById("systemLog");
+      const time = new Date().toLocaleTimeString();
+      log.innerHTML += `<div class="text-emerald-400">> [${time}] ${msg}</div>`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    // Initialize
+    init();
+  </script>
+
+  <script>
+    function toggleMissionControls() {
+      const wrapper = document.getElementById('missionControlsWrapper');
+      const text = document.getElementById('controlToggleText');
+      const icon = document.getElementById('controlToggleIcon');
+      
+      if (wrapper.classList.contains('max-h-0')) {
+        wrapper.classList.remove('max-h-0', 'opacity-0');
+        wrapper.classList.add('max-h-[2000px]', 'opacity-100');
+        text.innerText = "Hide Mission Controls";
+        icon.classList.add('rotate-180');
+      } else {
+        wrapper.classList.add('max-h-0', 'opacity-0');
+        wrapper.classList.remove('max-h-[2000px]', 'opacity-100');
+        text.innerText = "Expand Mission Controls";
+        icon.classList.remove('rotate-180');
+      }
+    }
+  </script>
+
+</body>
+
+</html>

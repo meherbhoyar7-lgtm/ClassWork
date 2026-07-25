@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>
+      java Script functions 
+    </title>
+  </head>
+  <body>
+    <script>
+      //return true if a is euqal to b
+      function getDifference(a,b) 
+      {
+        return a - b 
+      }
+      console.log("Normal function output : " + getDifference(5,'3'));
+      console.log("Normal function output : " + getDifference(5,3));
+      // Aroow function version of getDifference
+      const isBiggerArrow = (a,b) => a - b;
+      console.log("Arrow function output : " + getDifferenceArrow(5,'3'));
+      console.log("Arrow function output : " + getDifferenceArrow(5,3));
+      //Fucntions expression version of getDifference
+      const getDifferencerExpression = function(a,b) 
+      {
+        return a - b ;
+      }
+      console.log("Function expression output : " + getDifferenceExpression(5,'3'));
+      console.log("Function expression output : " + getDifferenceExpression(5,3));
+    </script>
+  </body>
+</html>

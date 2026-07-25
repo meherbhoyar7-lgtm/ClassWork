@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Portfolio</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f3f4f6;
+      color: #3b2222;
+    }
+
+    header {
+      background-color: #2481ac;
+      color: white;
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .photo {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .photo img {
+      width: 80%;
+      max-width: 200px;
+      border-radius: 50%;
+      border: 3px solid #0a0f0a;
+    }
+    figure.photo figcaption
+     {
+     margin-top: 10px;
+     font-weight: bold;
+     color: #21aced;
+     text-align: center;
+     }
+
+    .info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    h2 {
+      color: #193b1a;
+    }
+
+    .social {
+      margin-top: 15px;
+    }
+
+    .social a {
+      margin-right: 10px;
+      text-decoration: none;
+      color: #4CAF50;
+      font-weight: bold;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 700px) {
+      .container {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .social a {
+        display: inline-block;
+        margin: 5px;
+      }
+    }
+    footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-color: #9a7171;
+  color: #fff;
+  text-align: center;
+  padding: 15px 0;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+}
+.footer-container {
+  width: 80%;
+  margin: 0 auto;
+}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Hi, I'm Meher</h1>
+    <p>Web Developer | Designer | Tech Enthusiast | JavaScript</p>
+  </header>
+
+  <section class="container">
+    <div class="photo">
+      <img src="meher.jpeg" alt="My Photo">
+      
+    </div>
+    <div class="info">
+      <h2>About Me</h2>
+      <p>
+       As a motivated and passionate B.Tech student at KL University Vijayawada, I thrive on turning innovative ideas into tangible digital experiences. With expertise in web design and a deep appreciation for mathematics, I bring a unique blend of creativity and analytical thinking to my work. I am a collaborative team player who loves sharing ideas and continuously learning new technologies. My strong interest in the convergence of technology and creativity drives me to build impactful solutions.
+
+      </p>
+      <div class="social">
+        <h3>Connect Details:</h3>
+        <a href="#">LinkedIn</a><br><br>
+        <a href="#">Instagram</a>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="footer-container"></div>
+      &copy;2025 Meher.All Rights Reserved 
+  </footer>
+</body>
+</html>

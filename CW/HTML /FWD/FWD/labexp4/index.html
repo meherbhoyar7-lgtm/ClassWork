@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simple Theme Demo (CSS Variables)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="light">
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 class="title">Different Themes</h1>
+        <p class="subtitle">This layout cycles through Light, Dark, Blue, and Green themes using CSS Variables.</p>
+      </div>
+      <button id="themeToggle" class="toggle" aria-label="Toggle color theme">Switch Theme (Current: light)</button>
+    </div>
+
+    <div class="grid">
+      <article class="card" aria-labelledby="c1">
+        <h3 id="c1">Card 1</h3>
+        <p>Each card adapts colors from theme variables.</p>
+      </article>
+
+      <article class="card" aria-labelledby="c2">
+        <h3 id="c2">Card 2</h3>
+        <p>Light mode uses bright background and dark text.</p>
+      </article>
+
+      <article class="card" aria-labelledby="c3">
+        <h3 id="c3">Card 3</h3>
+        <p>Dark mode uses dark background and light text.</p>
+      </article>
+    </div>
+
+    <footer class="footer">
+      <span>©️ Simple Theme Layout</span>
+      <span class="accent">Welcome!</span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

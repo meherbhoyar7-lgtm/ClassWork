@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Media queries</title>
+    <style>
+      h1 
+      {
+        color: navy;
+        text-align: center;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 3rem;
+      }
+      p
+      {
+        font-family :Verdana, Geneva, Tahoma, sans-serif;
+        font-size: 1.2rem;
+        line-height: 1.6;
+        margin: 20px;
+        color: rgb(84, 6, 133);
+      }
+      h2
+      {
+        color: rgb(43, 134, 43);
+        font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+        font-size: 2rem;
+        margin-left: 20px;
+      }
+     
+      @media print {
+        body {
+          background-color: lightgrey;
+          font-size: 12pt;
+        }
+        h1 {
+          color: black;
+          font-size: 24pt;
+          border: 2px solid black;
+          transform: uppercase;
+        }
+        p {
+          color: black;
+          font-size: 4pt;
+        }
+        h2 {
+          color: rgb(177, 21, 21);
+          font-size: 18pt;
+          font-weight: bold ;
+          text-decoration: underline;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Media queries</h1>
+    <p> Media queries is useful when you want to create a response.</p>
+    <h2>Example of media queries.</h2>
+    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Distinctio harum ratione repudiandae minima, rem ducimus nemo praesentium porro a? Dolorum nostrum a magnam libero eius debitis esse sint molestias temporibus?</p>
+    <p>Below is an example of a media queries that chnages a background color of a div.</p>
+  </body>
+</html>

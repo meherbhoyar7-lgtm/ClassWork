@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Compound Intrest Calculation</title>
+        
+    </head>
+    <body>
+        <div id="result"></div>
+        <script>
+            const valid_principal = 1000;
+            const valid_rate = 0;
+            const valid_max_rate = 100;
+            const valid_time = 1;
+            let result;
+            
+            let principal = parseInt(prompt("Enter the principal amount:"));
+            let rate = parseFloat(prompt("Enter the rate of interest:"));
+            let time = parseInt(prompt("Enter the time in years:"));
+            let total_amount=0, interest=0;
+            function isValidInput(principal, rate, time) {
+                if (isNaN(principal) || principal < valid_principal) {
+                    return false;
+                }
+                if (isNaN(rate) || rate < valid_rate || rate > valid_max_rate) {
+                    return false;
+                }
+                if (isNaN(time) || time < valid_time) {
+                    return false;
+                }
+                return true;
+            }
+            if(isValidInput(principal, rate, time)) {
+                calculateCompoundInterest(principal, rate, time);
+            } else {
+                alert("Invalid input. Please ensure that:\n- Principal is at least " 
+                    + valid_principal + "\n- Rate is between " + valid_rate 
+                    + " and " + valid_max_rate + "\n- Time is at least " + valid_time 
+                    + " year(s).");
+            }
+            function calculateCompoundInterest(principal, rate, time) {
+                result = ""
+                for(let i=1; i<=time; i++){
+                    interest = principal * (rate / 100);
+                    total_amount = principal + interest;
+                    principal = total_amount;
+                    result += i+ "Year \n Interest: " + interest.toFixed(2) 
+                              + " ("+ rate+ " from intial Amount) \n Total Amount: " 
+                              + total_amount.toFixed(2) + "(Initial Amount + Total Profit) \n\n";
+                }}
+                alert("Intial Amount: " + principal.toFixed(2) + "\nRate of Interest: " 
+                      + rate + "%\n Time Period: " + time + " year(s)\n\n Total_Amount" + 
+                      total_amount.toFixed(2));
+            document.getElementById("result").innerText = result;
+
+        </script>
+    </body>
+</html>
+</html>
+

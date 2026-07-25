@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<title>AI Robo Farming Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins,sans-serif;
+}
+
+body{
+background:#07111f;
+color:white;
+height:100vh;
+padding:20px;
+}
+
+.header{
+
+background:#0d1b2f;
+padding:20px;
+border-radius:20px;
+margin-bottom:20px;
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+
+box-shadow:0 0 20px rgba(0,255,170,.15);
+}
+
+.logo{
+font-size:28px;
+font-weight:700;
+color:#00ffb3;
+}
+
+.container{
+display:grid;
+grid-template-columns:280px 1fr 320px;
+gap:20px;
+height:85vh;
+}
+
+.card{
+
+background:#0d1b2f;
+border-radius:20px;
+padding:20px;
+
+border:1px solid rgba(0,255,170,.15);
+
+box-shadow:0 0 25px rgba(0,255,170,.08);
+}
+
+.sidebar{
+display:flex;
+flex-direction:column;
+gap:20px;
+}
+
+button{
+
+width:100%;
+padding:14px;
+margin-top:10px;
+
+border:none;
+border-radius:12px;
+
+background:#00c896;
+color:white;
+
+font-weight:600;
+cursor:pointer;
+
+transition:.3s;
+}
+
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 0 20px #00ffb3;
+}
+
+.grid{
+
+display:grid;
+grid-template-columns:repeat(12,45px);
+grid-template-rows:repeat(12,45px);
+gap:4px;
+justify-content:center;
+margin-top:20px;
+}
+
+.cell{
+
+width:45px;
+height:45px;
+
+border-radius:10px;
+
+background:#15253d;
+border:1px solid rgba(255,255,255,.05);
+}
+
+.agent{
+background:#ffc107;
+box-shadow:0 0 20px #ffc107;
+}
+
+.goal{
+background:#00ff95;
+}
+
+.obstacle{
+background:#ff3c3c;
+}
+
+.water{
+background:#2d7fff;
+}
+
+.mud{
+background:#8B4513;
+}
+
+.crop{
+background:#9d4edd;
+}
+
+.path{
+background:#00ffb3;
+}
+
+.stat{
+
+background:#13233b;
+padding:15px;
+margin-bottom:15px;
+
+border-radius:15px;
+text-align:center;
+}
+
+.stat h2{
+color:#00ffb3;
+}
+
+.right{
+display:flex;
+flex-direction:column;
+gap:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<div>
+<div class="logo">🤖 AI Robo Farming</div>
+<div>Smart Agriculture Mission Control</div>
+</div>
+
+</div>
+
+<div class="container">
+
+<div class="sidebar">
+
+<div class="card">
+
+<h3>A* Pathfinding</h3>
+
+<button onclick="runAstar()">
+Run A*
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>Minimax Decision</h3>
+
+<button onclick="runMinimax()">
+Run Minimax
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Farm Visualization</h2>
+
+<div class="grid" id="grid"></div>
+
+</div>
+
+<div class="right">
+
+<div class="card">
+
+<h2>Statistics</h2>
+
+<div class="stat">
+<h2 id="pathLen">0</h2>
+<p>Path Length</p>
+</div>
+
+<div class="stat">
+<h2 id="score">0</h2>
+<p>Decision Score</p>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Decision</h2>
+
+<div class="stat">
+<h2 id="decision">---</h2>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const rows=12;
+const cols=12;
+
+const grid=document.getElementById("grid");
+
+let cells=[];
+
+for(let r=0;r<rows;r++){
+
+for(let c=0;c<cols;c++){
+
+let cell=document.createElement("div");
+
+cell.className="cell";
+
+grid.appendChild(cell);
+
+cells.push(cell);
+
+}
+}
+
+function getIndex(r,c){
+return r*cols+c;
+}
+
+cells[getIndex(0,0)].classList.add("agent");
+cells[getIndex(11,11)].classList.add("goal");
+
+[
+[2,3],[2,4],[2,5],
+[3,5],[4,5],
+[6,2],[6,3],
+[7,8],[8,8],[9,8]
+].forEach(x=>{
+cells[getIndex(x[0],x[1])].classList.add("obstacle");
+});
+
+[
+[0,3],[0,4],[1,4]
+].forEach(x=>{
+cells[getIndex(x[0],x[1])].classList.add("water");
+});
+
+[
+[8,2],[8,3]
+].forEach(x=>{
+cells[getIndex(x[0],x[1])].classList.add("mud");
+});
+
+[
+[5,5],[5,6],[6,6]
+].forEach(x=>{
+cells[getIndex(x[0],x[1])].classList.add("crop");
+});
+
+async function runAstar(){
+
+let res = await fetch('/run_astar');
+let data = await res.json();
+
+data.path.forEach(pos=>{
+
+let r=pos[0];
+let c=pos[1];
+
+setTimeout(()=>{
+
+cells[getIndex(r,c)].classList.add("path");
+
+},50*(r+c));
+
+});
+
+document.getElementById("pathLen").innerText =
+data.length;
+}
+
+async function runMinimax(){
+
+let res = await fetch('/run_minimax');
+let data = await res.json();
+
+document.getElementById("score").innerText =
+data.score;
+
+document.getElementById("decision").innerText =
+data.decision;
+}
+
+</script>
+
+</body>
+</html>

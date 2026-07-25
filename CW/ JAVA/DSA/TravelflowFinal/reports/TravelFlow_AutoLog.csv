@@ -1,0 +1,2 @@
+Timestamp,Action,UserID,BookingID,RouteCode,Seats,Amount,Status
+"2026-03-16 14:33:16","BOOKING","U001","B0001","MUM-DEL-RJ201-2A",1,2592,"CONFIRMED"

@@ -1,0 +1,22 @@
+$bgcolor:$bgcolorlightblue;
+@mixin box-style($width,$height){
+    width:$width;
+    height:$height;
+    border:2px solid black;
+    box-shadow:2px 2px 5px gray;
+}
+.border{
+    border:2px solod black;
+    margin:10px;
+
+}
+div{
+    background-color:$bgcolor;
+    padding:20px;
+    @include box-style(300px,150px);
+    h2{
+        color:darkblue;
+        font-family:Arial, Helvetica, sans-serif;
+        @extend .border;
+    }
+}

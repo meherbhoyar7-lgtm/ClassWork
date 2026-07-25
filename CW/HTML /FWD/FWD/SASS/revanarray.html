@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Reversing the Array Elements</title>
+        <style>
+            #beforreverse, #afterreverse {
+                margin: 10px;
+                font-family: Arial, sans-serif;
+                font-size: 16px;
+                border: 1px solid #ccc;
+                border-radius: 10px;
+                padding: 10px;
+                background-color: #f9f9f9;
+            }
+            div{
+                margin-bottom: 15px;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="beforreverse"></div>
+        <div id="afterreverse"></div>
+        <script>
+            let arr = [];
+            let n = parseInt(prompt("Enter the number of elements in the array:"));
+            for (let i = 0; i < n; i++) {
+                let element = prompt("Enter element " + (i + 1) + ":");
+                arr.push(element);
+            }
+            document.getElementById("beforreverse").innerText = "Array before reversing: " + arr.join(", ");
+            function reverseArray(array) {
+                let left = 0;
+                let right = array.length - 1;
+                while (left < right) {
+                    let temp = array[left];
+                    array[left] = array[right];
+                    array[right] = temp;
+                    left++;
+                    right--;
+                }
+            }
+            reverseArray(arr);
+            document.getElementById("afterreverse").innerText = "Array after reversing: " + arr.join(", ");
+        </script>
+    </body>
+</html>

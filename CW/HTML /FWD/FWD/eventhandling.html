@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Dynamically Add the remove the events to elements</title>
+  </head>
+  <body>
+    <label for="">Enter the Event Name</label>
+    <input type="text" id="eventName" placeholder="e.g., click, mouseover" />
+    <button id="applyEvent">Apply Event</button>
+    <hr />
+    <button id="targetBtn">Test Button</button>
+    <p id="eventOutput"></p>
+    <script>
+      const targetBtn = document.getElementById("targetBtn");
+      const eventOutput = document.getElementById("eventOutput");
+      const applyEventBtn = document.getElementById("applyEvent");
+      let currentHandler = null; // to remove the previous event
+      applyEventBtn.addEventListener("click", function () {
+        const eventName = document.getElementById("eventName").value.trim();
+        if (eventName === "") {
+          alert("Please enter a valid event name.");
+          return;
+        }
+
+        // Remove previous event listener if exists
+        if (currentHandler) {
+          targetBtn.removeEventListener(currentHandler.event, currentHandler.handler);
+        }
+
+        // Define the new event handler
+        const handler = function () {
+          eventOutput.innerHTML = `Event "${eventName}" triggered!`;
+        };
+
+        // Add the new event listener
+        targetBtn.addEventListener(eventName, handler);
+
+        // Store the current handler for future removal
+        currentHandler = { event: eventName, handler: handler };
+
+        eventOutput.innerHTML = `Event "${eventName}" has been applied to the button.`;
+      });
+    </script>
+  </body>
+</html>

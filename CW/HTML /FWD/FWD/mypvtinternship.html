@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Internship Portal</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for better aesthetics */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Light gray background */
+        }
+        .card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        .container-padding {
+            padding: 1.5rem 1rem;
+        }
+        @media (min-width: 640px) {
+            .container-padding {
+                padding: 3rem 2rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header & Navigation -->
+    <header class="bg-indigo-700 shadow-lg sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <a href="#" class="flex-shrink-0 text-white text-2xl font-bold tracking-tight" onclick="navigateTo('home')">
+                        <svg class="w-6 h-6 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 4V20m-5-5l5 5m-5 0h8"></path></svg>
+                        InternLink
+                    </a>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <button class="text-white hover:bg-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-150" onclick="navigateTo('listings')">
+                            Find Internships
+                        </button>
+                        <button class="text-white hover:bg-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition duration-150" onclick="navigateTo('post')">
+                            Post Internship
+                        </button>
+                    </div>
+                </div>
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md text-indigo-200 hover:text-white hover:bg-indigo-600 transition duration-150">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-indigo-800">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button class="text-white hover:bg-indigo-600 block px-3 py-2 rounded-md text-base font-medium w-full text-left" onclick="navigateTo('listings'); closeMobileMenu();">
+                    Find Internships
+                </button>
+                <button class="text-white hover:bg-indigo-600 block px-3 py-2 rounded-md text-base font-medium w-full text-left" onclick="navigateTo('post'); closeMobileMenu();">
+                    Post Internship
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow">
+        <div id="app-container" class="max-w-7xl mx-auto container-padding">
+
+            <!-- 1. HOME VIEW (Default) -->
+            <section id="home-view" class="view">
+                <div class="text-center py-20 bg-white rounded-lg shadow-xl">
+                    <h2 class="text-4xl sm:text-5xl font-extrabold text-gray-900 mb-4">
+                        Your Link to Top Internships
+                    </h2>
+                    <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                        Discover opportunities that shape careers or find the talent you need to grow your business.
+                    </p>
+                    <div class="flex justify-center space-x-4">
+                        <button class="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-lg hover:bg-indigo-700 transition duration-300" onclick="navigateTo('listings')">
+                            Browse Openings
+                        </button>
+                        <button class="px-6 py-3 bg-gray-200 text-gray-800 font-semibold rounded-lg shadow-lg hover:bg-gray-300 transition duration-300" onclick="navigateTo('post')">
+                            List a Position
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-16 grid md:grid-cols-3 gap-8">
+                    <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-indigo-500">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-3">For Interns</h3>
+                        <p class="text-gray-600">Explore roles across all sectors, from tech giants to innovative startups. Filter by location, stipend, and skills.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-indigo-500">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-3">For Companies</h3>
+                        <p class="text-gray-600">Streamline your hiring process. Post your opportunity in minutes and connect with qualified candidates quickly.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-indigo-500">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-3">Real-Time Updates</h3>
+                        <p class="text-gray-600">Our portal uses dynamic JavaScript to ensure listings are always up-to-date, offering a real-time experience.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. INTERNSHIP LISTINGS VIEW (Intern side) -->
+            <section id="listings-view" class="view hidden">
+                <h2 class="text-3xl font-bold text-gray-900 mb-6 border-b pb-3">Find Internships</h2>
+
+                <!-- Search and Filters -->
+                <div class="bg-white p-6 rounded-lg shadow-md mb-8 grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <input type="text" id="search-bar" placeholder="Search by title, company, or skill..." class="col-span-1 md:col-span-2 p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" onkeyup="renderInternships()">
+                    <select id="filter-location" class="p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" onchange="renderInternships()">
+                        <option value="">All Locations</option>
+                        <!-- Options will be populated by JS -->
+                    </select>
+                    <select id="filter-duration" class="p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" onchange="renderInternships()">
+                        <option value="">All Durations</option>
+                        <option value="1 Month">1 Month</option>
+                        <option value="2 Months">2 Months</option>
+                        <option value="3 Months">3 Months</option>
+                        <option value="6 Months+">6 Months+</option>
+                    </select>
+                </div>
+
+                <!-- Internship Cards Container -->
+                <div id="internship-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Internship cards will be injected here by JavaScript -->
+                </div>
+
+                <div id="no-results" class="hidden text-center py-10 text-gray-500 text-lg">
+                    No internships found matching your criteria. Try adjusting your filters!
+                </div>
+            </section>
+
+            <!-- 3. POST INTERNSHIP VIEW (Company side) -->
+            <section id="post-view" class="view hidden">
+                <div class="bg-white p-6 sm:p-8 rounded-lg shadow-xl max-w-3xl mx-auto">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-6 border-b pb-3">Post a New Internship</h2>
+                    <form id="post-internship-form">
+                        <div class="space-y-6">
+                            <!-- Title -->
+                            <div>
+                                <label for="title" class="block text-sm font-medium text-gray-700">Internship Title <span class="text-red-500">*</span></label>
+                                <input type="text" id="title" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <!-- Company -->
+                            <div>
+                                <label for="company" class="block text-sm font-medium text-gray-700">Company Name <span class="text-red-500">*</span></label>
+                                <input type="text" id="company" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <!-- Location & Duration (Side-by-side on desktop) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="location" class="block text-sm font-medium text-gray-700">Location <span class="text-red-500">*</span></label>
+                                    <select id="location" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="">Select Location</option>
+                                        <option value="Remote">Remote</option>
+                                        <option value="New York, NY">New York, NY</option>
+                                        <option value="San Francisco, CA">San Francisco, CA</option>
+                                        <option value="London, UK">London, UK</option>
+                                        <option value="Bangalore, IN">Bangalore, IN</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="duration" class="block text-sm font-medium text-gray-700">Duration (Months) <span class="text-red-500">*</span></label>
+                                    <input type="number" id="duration" required min="1" max="12" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                            </div>
+
+                            <!-- Stipend & Requirements -->
+                            <div>
+                                <label for="stipend" class="block text-sm font-medium text-gray-700">Monthly Stipend (USD) / Unpaid</label>
+                                <input type="text" id="stipend" placeholder="e.g., $1500 or Unpaid" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label for="requirements" class="block text-sm font-medium text-gray-700">Required Skills (Comma-separated)</label>
+                                <input type="text" id="requirements" placeholder="e.g., HTML, CSS, JavaScript, React" class="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <!-- Description -->
+                            <div>
+                                <label for="description" class="block text-sm font-medium text-gray-700">Detailed Description <span class="text-red-500">*</span></label>
+                                <textarea id="description" rows="4" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Submission Button -->
+                        <div class="mt-8">
+                            <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-lg font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-300">
+                                Post Internship
+                            </button>
+                        </div>
+                        
+                        <!-- Status/Error Message -->
+                        <p id="post-status-message" class="mt-4 text-center font-medium"></p>
+                    </form>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-8 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm">
+            &copy; <span id="current-year"></span> InternLink Portal Prototype. Built with HTML, Tailwind CSS, and pure JavaScript.
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. CORE DATA & INITIALIZATION ---
+
+        const STORAGE_KEY = 'internship_portal_listings';
+        const views = {
+            home: document.getElementById('home-view'),
+            listings: document.getElementById('listings-view'),
+            post: document.getElementById('post-view')
+        };
+        const listingsContainer = document.getElementById('internship-cards-container');
+        const noResultsMessage = document.getElementById('no-results');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const postForm = document.getElementById('post-internship-form');
+        const postStatusMessage = document.getElementById('post-status-message');
+
+        /**
+         * Fetches listings from localStorage or returns a default set.
+         * @returns {Array<Object>} The array of internships.
+         */
+        function getInternships() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    return JSON.parse(stored);
+                }
+            } catch (e) {
+                console.error("Error retrieving data from localStorage:", e);
+            }
+            // Default sample data for first run
+            return [
+                {
+                    id: Date.now() + 1,
+                    title: "Software Engineer Intern (Frontend)",
+                    company: "Innovate Solutions",
+                    location: "Remote",
+                    duration: 3,
+                    stipend: "$1,500/mo",
+                    requirements: ["React", "JavaScript", "HTML", "CSS"],
+                    description: "Join our dynamic team to build and optimize user interfaces for our flagship product. Focus on accessibility and performance.",
+                    postedDate: new Date().toLocaleDateString()
+                },
+                {
+                    id: Date.now() + 2,
+                    title: "Data Analyst Intern",
+                    company: "Global Metrics Co.",
+                    location: "New York, NY",
+                    duration: 6,
+                    stipend: "$1,800/mo",
+                    requirements: ["Python", "SQL", "Excel", "Data Visualization"],
+                    description: "Assist senior analysts in cleaning, transforming, and modeling large datasets to uncover key business insights.",
+                    postedDate: new Date(Date.now() - 86400000 * 5).toLocaleDateString() // 5 days ago
+                },
+                {
+                    id: Date.now() + 3,
+                    title: "Marketing Strategy Intern",
+                    company: "Brand Masters",
+                    location: "London, UK",
+                    duration: 2,
+                    stipend: "Unpaid (Travel allowance provided)",
+                    requirements: ["Content Creation", "Social Media", "SEO Basics"],
+                    description: "Help develop and execute digital marketing campaigns across various social media platforms.",
+                    postedDate: new Date(Date.now() - 86400000 * 10).toLocaleDateString() // 10 days ago
+                }
+            ];
+        }
+
+        /**
+         * Saves the current list of internships back to localStorage.
+         * @param {Array<Object>} internships - The array to save.
+         */
+        function saveInternships(internships) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(internships));
+            } catch (e) {
+                console.error("Error saving data to localStorage:", e);
+            }
+        }
+
+        // --- 2. NAVIGATION & UI LOGIC ---
+
+        /**
+         * Changes the visible section of the portal.
+         * @param {string} viewName - The name of the view to navigate to ('home', 'listings', 'post').
+         */
+        function navigateTo(viewName) {
+            // Hide all views
+            Object.values(views).forEach(view => view.classList.add('hidden'));
+            
+            // Show the target view
+            const targetView = views[viewName];
+            if (targetView) {
+                targetView.classList.remove('hidden');
+                window.scrollTo(0, 0); // Scroll to top
+
+                // Special actions for listings view
+                if (viewName === 'listings') {
+                    renderInternships();
+                    populateLocationFilters();
+                }
+            }
+        }
+
+        // Toggle mobile menu visibility
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        function closeMobileMenu() {
+            mobileMenu.classList.add('hidden');
+        }
+
+        // --- 3. INTERNSHIP LISTING (Intern Side) ---
+
+        /**
+         * Populates the location filter dropdown based on current listings.
+         */
+        function populateLocationFilters() {
+            const internships = getInternships();
+            const locationFilter = document.getElementById('filter-location');
+            
+            // Get unique locations
+            const locations = [...new Set(internships.map(i => i.location))].sort();
+            
+            // Clear current options (except the default 'All Locations')
+            locationFilter.innerHTML = '<option value="">All Locations</option>';
+            
+            // Add unique location options
+            locations.forEach(location => {
+                const option = document.createElement('option');
+                option.value = location;
+                option.textContent = location;
+                locationFilter.appendChild(option);
+            });
+        }
+
+        /**
+         * Creates the HTML structure for a single internship card.
+         * @param {Object} internship - The internship data object.
+         * @returns {string} The HTML string for the card.
+         */
+        function createInternshipCard(internship) {
+            const { title, company, location, duration, stipend, requirements, description, postedDate } = internship;
+            
+            const reqHtml = requirements.map(req => 
+                `<span class="inline-block bg-gray-100 text-gray-700 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">${req}</span>`
+            ).join('');
+
+            return `
+                <div class="card bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <div class="flex items-start justify-between">
+                        <h3 class="text-xl font-bold text-indigo-700">${title}</h3>
+                        <span class="text-sm text-gray-500">${postedDate}</span>
+                    </div>
+                    <p class="text-gray-800 text-lg font-semibold mt-1">${company}</p>
+                    
+                    <div class="mt-4 flex flex-wrap items-center text-gray-600 text-sm space-x-4">
+                        <p class="flex items-center">
+                            <svg class="w-4 h-4 mr-1 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            ${location}
+                        </p>
+                        <p class="flex items-center">
+                            <svg class="w-4 h-4 mr-1 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            ${duration} months
+                        </p>
+                        <p class="flex items-center">
+                            <svg class="w-4 h-4 mr-1 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V6m0 10v2"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            ${stipend}
+                        </p>
+                    </div>
+
+                    <p class="mt-4 text-gray-700 line-clamp-2">${description}</p>
+
+                    <div class="mt-4 pb-2 border-b border-gray-100">
+                        ${reqHtml}
+                    </div>
+
+                    <div class="mt-4 flex justify-between items-center">
+                        <button class="text-indigo-600 hover:text-indigo-800 text-sm font-medium" onclick="toggleDetails(this)">
+                            View Full Description
+                        </button>
+                        <a href="mailto:company@example.com?subject=Application for ${encodeURIComponent(title)} at ${encodeURIComponent(company)}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg shadow-md hover:bg-indigo-700 transition duration-300">
+                            Apply Now
+                        </a>
+                    </div>
+
+                    <div class="full-description mt-3 pt-3 border-t border-gray-100 hidden text-sm text-gray-700">
+                        <h4 class="font-semibold mb-2">Description:</h4>
+                        <p>${description}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Toggles the visibility of the full job description.
+         * @param {HTMLButtonElement} button - The button element that was clicked.
+         */
+        function toggleDetails(button) {
+            const card = button.closest('.card');
+            const details = card.querySelector('.full-description');
+            const isHidden = details.classList.toggle('hidden');
+            button.textContent = isHidden ? 'View Full Description' : 'Hide Description';
+        }
+
+
+        /**
+         * Filters the internships based on search/filter inputs and renders the cards.
+         */
+        function renderInternships() {
+            const allInternships = getInternships();
+            const searchTerm = document.getElementById('search-bar').value.toLowerCase();
+            const filterLocation = document.getElementById('filter-location').value;
+            const filterDuration = document.getElementById('filter-duration').value;
+
+            const filteredInternships = allInternships.filter(internship => {
+                const searchMatch = (
+                    internship.title.toLowerCase().includes(searchTerm) ||
+                    internship.company.toLowerCase().includes(searchTerm) ||
+                    internship.requirements.join(' ').toLowerCase().includes(searchTerm)
+                );
+
+                const locationMatch = !filterLocation || internship.location === filterLocation;
+
+                const durationMatch = !filterDuration || internship.duration >= parseInt(filterDuration);
+
+                return searchMatch && locationMatch && durationMatch;
+            });
+
+            listingsContainer.innerHTML = ''; // Clear existing cards
+            
+            if (filteredInternships.length === 0) {
+                noResultsMessage.classList.remove('hidden');
+            } else {
+                noResultsMessage.classList.add('hidden');
+                filteredInternships.forEach(internship => {
+                    listingsContainer.innerHTML += createInternshipCard(internship);
+                });
+            }
+        }
+
+
+        // --- 4. INTERNSHIP POSTING (Company Side) ---
+
+        /**
+         * Handles the form submission for posting a new internship.
+         * @param {Event} e - The form submit event.
+         */
+        postForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('title').value.trim();
+            const company = document.getElementById('company').value.trim();
+            const location = document.getElementById('location').value;
+            const duration = parseInt(document.getElementById('duration').value, 10);
+            const stipend = document.getElementById('stipend').value.trim() || 'Unpaid';
+            const requirementsInput = document.getElementById('requirements').value.trim();
+            const description = document.getElementById('description').value.trim();
+
+            if (!title || !company || !location || !duration || !description) {
+                postStatusMessage.textContent = 'Please fill out all required fields (*).';
+                postStatusMessage.className = 'mt-4 text-center font-medium text-red-500';
+                return;
+            }
+
+            const newInternship = {
+                id: Date.now(),
+                title: title,
+                company: company,
+                location: location,
+                duration: duration,
+                stipend: stipend,
+                requirements: requirementsInput ? requirementsInput.split(',').map(r => r.trim()).filter(r => r) : [],
+                description: description,
+                postedDate: new Date().toLocaleDateString()
+            };
+
+            const internships = getInternships();
+            internships.push(newInternship);
+            saveInternships(internships);
+
+            // Display success message
+            postStatusMessage.textContent = `Success! The internship "${title}" for ${company} has been posted.`;
+            postStatusMessage.className = 'mt-4 text-center font-medium text-green-600';
+
+            // Clear the form
+            postForm.reset();
+
+            // Auto-hide message after a few seconds
+            setTimeout(() => {
+                postStatusMessage.textContent = '';
+                // Optional: Navigate to the listings view to see the new post
+                // navigateTo('listings');
+            }, 5000);
+        });
+
+        // --- 5. INITIAL SETUP ---
+
+        window.onload = function() {
+            // Set current year in footer
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            
+            // Initialize: load data and navigate to home view
+            // The getInternships() call ensures default data exists if localStorage is empty.
+            getInternships(); 
+            navigateTo('home');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroBot - Autonomous Agricultural Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0F172A;
+      color: #E5E7EB;
+      overflow-x: hidden;
+    }
+
+    .space-grotesk {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .jetbrains-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Animated gradient background */
+    .gradient-bg {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 25%, #0D9488 50%, #0F172A 75%, #1E293B 100%);
+      background-size: 400% 400%;
+      animation: gradient-shift 15s ease infinite;
+    }
+
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Floating particles background */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(16, 185, 129, 0.3);
+      border-radius: 50%;
+      animation: float 20s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-100vh) translateX(100px); opacity: 0; }
+    }
+
+    .glow-text {
+      color: #10B981;
+      text-shadow: 0 0 30px rgba(16, 185, 129, 0.5), 0 0 60px rgba(16, 185, 129, 0.3);
+    }
+
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .card-hover:hover {
+      border-color: rgba(16, 185, 129, 0.6);
+      box-shadow: 0 20px 40px rgba(16, 185, 129, 0.1), inset 0 0 30px rgba(16, 185, 129, 0.05);
+      transform: translateY(-4px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10B981 0%, #0D9488 100%);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 20px 30px rgba(16, 185, 129, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+      animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translate(-50%, -50%); }
+      100% { transform: translate(50%, 50%); }
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .mission-card {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(16, 185, 129, 0.1);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+
+    .mission-card:hover {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(30, 41, 59, 0.95);
+      transform: translateY(-8px);
+      box-shadow: 0 25px 50px rgba(16, 185, 129, 0.15);
+    }
+
+    .mission-emoji {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .algo-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #10B981;
+      margin-bottom: 8px;
+    }
+
+    .feature-list {
+      list-style: none;
+    }
+
+    .feature-list li {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #D1D5DB;
+    }
+
+    .feature-list li:last-child {
+      border-bottom: none;
+    }
+
+    .feature-list li::before {
+      content: '✓';
+      color: #10B981;
+      font-weight: bold;
+      width: 20px;
+      text-align: center;
+    }
+
+    .scroll-reveal {
+      opacity: 0;
+      animation: reveal 0.8s ease forwards;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      backdrop-filter: blur(10px);
+      background: rgba(15, 23, 42, 0.7);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+    }
+
+    .nav-link {
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #10B981;
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover {
+      color: #10B981;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin: 32px 0;
+    }
+
+    .stat-card {
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 28px;
+      font-weight: 700;
+      color: #10B981;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #9CA3AF;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .algo-showcase {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 32px;
+    }
+
+    .algo-card {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(16, 185, 129, 0.15);
+      border-radius: 10px;
+      padding: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .algo-card:hover {
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 15px 30px rgba(16, 185, 129, 0.1);
+      transform: translateY(-4px);
+    }
+
+    .algo-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: #F0F9FF;
+      margin-bottom: 8px;
+    }
+
+    .algo-desc {
+      font-size: 13px;
+      color: #B4BCC4;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .complexity-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.1);
+      color: #F59E0B;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    .footer {
+      background: rgba(15, 23, 42, 0.9);
+      border-top: 1px solid rgba(16, 185, 129, 0.1);
+      margin-top: 80px;
+      padding: 40px 0;
+    }
+
+    @media (max-width: 768px) {
+      .mission-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .algo-showcase {
+        grid-template-columns: 1fr;
+      }
+
+      .space-grotesk {
+        font-size: 28px;
+      }
+    }
+
+    .pulse {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(16, 185, 129, 0.6); }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Floating Particles -->
+  <div class="particles" id="particlesContainer"></div>
+
+  <!-- Header Navigation -->
+  <header class="header fixed w-full top-0 z-50">
+    <nav class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center">
+          <i data-lucide="brain-circuit" class="w-6 h-6 text-white"></i>
+        </div>
+        <span class="space-grotesk text-xl font-bold text-white">AgroBot</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#missions" class="nav-link text-sm text-gray-300">Missions</a>
+        <a href="#algorithms" class="nav-link text-sm text-gray-300">Algorithms</a>
+        <a href="#features" class="nav-link text-sm text-gray-300">Features</a>
+        <a href="/dashboard" class="btn-primary text-white px-5 py-2 rounded-lg text-sm font-semibold">
+          Launch Dashboard
+        </a>
+      </div>
+      <div class="md:hidden">
+        <a href="/dashboard" class="btn-primary text-white px-4 py-2 rounded-lg text-xs font-semibold">
+          Dashboard
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 pt-24">
+    <!-- Hero Section -->
+    <section class="max-w-7xl mx-auto px-6 py-20 text-center">
+      <div class="scroll-reveal" style="animation-delay: 0s">
+        <span class="algo-badge">🤖 AI-POWERED AUTONOMY</span>
+        <h1 class="space-grotesk text-5xl md:text-7xl font-bold mt-6 mb-6 text-white">
+          Autonomous <span class="glow-text">Agricultural Intelligence</span>
+        </h1>
+        <p class="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
+          Deploy intelligent robots across your fields with advanced pathfinding algorithms. Real-time risk assessment, optimized routing, and mission planning in a single platform.
+        </p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid max-w-2xl mx-auto">
+        <div class="stat-card scroll-reveal" style="animation-delay: 0.1s">
+          <div class="stat-number">7</div>
+          <div class="stat-label">Core Algorithms</div>
+        </div>
+        <div class="stat-card scroll-reveal" style="animation-delay: 0.2s">
+          <div class="stat-number">8</div>
+          <div class="stat-label">Mission Types</div>
+        </div>
+        <div class="stat-card scroll-reveal" style="animation-delay: 0.3s">
+          <div class="stat-number">144</div>
+          <div class="stat-label">Field Cells</div>
+        </div>
+        <div class="stat-card scroll-reveal" style="animation-delay: 0.4s">
+          <div class="stat-number">99%</div>
+          <div class="stat-label">Success Rate</div>
+        </div>
+      </div>
+
+      <!-- CTA Buttons -->
+      <div class="flex flex-col sm:flex-row gap-4 justify-center mt-12 scroll-reveal" style="animation-delay: 0.5s">
+        <a href="/dashboard" class="btn-primary text-white px-8 py-4 rounded-lg font-bold text-lg flex items-center justify-center gap-2 max-w-sm">
+          <i data-lucide="zap" class="w-5 h-5"></i>
+          Start Mission Planning
+        </a>
+        <button onclick="document.getElementById('missions').scrollIntoView({behavior: 'smooth'})" class="border border-emerald-500 text-emerald-400 px-8 py-4 rounded-lg font-bold text-lg hover:bg-emerald-500/10 transition">
+          Explore Missions
+        </button>
+      </div>
+    </section>
+
+    <!-- Missions Section -->
+    <section id="missions" class="max-w-7xl mx-auto px-6 py-20">
+      <div class="text-center mb-16 scroll-reveal">
+        <span class="algo-badge">🌾 OPERATIONAL MISSIONS</span>
+        <h2 class="space-grotesk text-4xl font-bold mt-4 text-white">Specialized Agricultural Tasks</h2>
+        <p class="text-gray-400 mt-4 max-w-2xl mx-auto">
+          Execute precision operations across your farm with mission-specific optimization.
+        </p>
+      </div>
+
+      <div class="mission-grid">
+        <div class="mission-card scroll-reveal" style="animation-delay: 0.1s">
+          <span class="mission-emoji">💧</span>
+          <h3 class="text-xl font-bold text-white mb-2">Irrigation Hub</h3>
+          <p class="text-sm text-gray-400 mb-4">Optimized water distribution routes with terrain analysis</p>
+          <div class="space-y-2">
+            <span class="algo-badge">Position: [1, 5]</span>
+            <p class="text-xs text-gray-500">Handles water logistics efficiently across wet terrain</p>
+          </div>
+        </div>
+
+        <div class="mission-card scroll-reveal" style="animation-delay: 0.2s">
+          <span class="mission-emoji">🌱</span>
+          <h3 class="text-xl font-bold text-white mb-2">Seeding Zone</h3>
+          <p class="text-sm text-gray-400 mb-4">Precision planting with adaptive navigation</p>
+          <div class="space-y-2">
+            <span class="algo-badge">Position: [3, 10]</span>
+            <p class="text-xs text-gray-500">Low-power operation for delicate seed placement</p>
+          </div>
+        </div>
+
+        <div class="mission-card scroll-reveal" style="animation-delay: 0.3s">
+          <span class="mission-emoji">🌾</span>
+          <h3 class="text-xl font-bold text-white mb-2">Harvest Depot</h3>
+          <p class="text-sm text-gray-400 mb-4">High-load routing for crop collection</p>
+          <div class="space-y-2">
+            <span class="algo-badge">Position: [5, 2]</span>
+            <p class="text-xs text-gray-500">Heavy machinery path planning with load optimization</p>
+          </div>
+        </div>
+
+        <div class="mission-card scroll-reveal" style="animation-delay: 0.4s">
+          <span class="mission-emoji">🧪</span>
+          <h3 class="text-xl font-bold text-white mb-2">Pesticide Station</h3>
+          <p class="text-sm text-gray-400 mb-4">Targeted chemical application routes</p>
+          <div class="space-y-2">
+            <span class="algo-badge">Position: [9, 3]</span>
+            <p class="text-xs text-gray-500">Minimal environmental impact with precision routing</p>
+          </div>
+        </div>
+
+        <div class="mission-card scroll-reveal" style="animation-delay: 0.5s">
+          <span class="mission-emoji">⛏️</span>
+          <h3 class="text-xl font-bold text-white mb-2">Tilling Site</h3>
+          <p class="text-sm text-gray-400 mb-4">Soil preparation with heavy machinery</p>
+          <div class="space-y-2">
+            <span class="algo-badge">Position: [10, 2]</span>
+            <p class="text-xs text-gray-500">Maximum power mode for breaking hard soil</p>
+          </div>
+        </div>
+
+        <div class="mission-card scroll-reveal" style="animation-delay: 0.6s">
+          <span class="mission-emoji">🛸</span>
+          <h3 class="text-xl font-bold text-white mb-2">Drone Scan Node</h3>
+          <p class="text-sm text-gray-400 mb-4">Aerial monitoring and surveillance</p>
+          <div class="space-y-2">
+            <span class="algo-badge">Position: [11, 8]</span>
+            <p class="text-xs text-gray-500">Lightweight operation for field observation</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Algorithms Section -->
+    <section id="algorithms" class="max-w-7xl mx-auto px-6 py-20">
+      <div class="text-center mb-16 scroll-reveal">
+        <span class="algo-badge">⚙️ ROUTING ALGORITHMS</span>
+        <h2 class="space-grotesk text-4xl font-bold mt-4 text-white">Intelligent Pathfinding</h2>
+        <p class="text-gray-400 mt-4 max-w-2xl mx-auto">
+          Choose from multiple advanced algorithms optimized for different terrain types and mission requirements.
+        </p>
+      </div>
+
+      <div class="algo-showcase">
+        <div class="algo-card scroll-reveal" style="animation-delay: 0.1s">
+          <div class="algo-title">A* Graph Explorer</div>
+          <p class="algo-desc">Optimal pathfinding using heuristic-guided search. Best for balanced cost and speed.</p>
+          <div class="flex gap-2 flex-wrap">
+            <span class="complexity-badge">O(log n)</span>
+            <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded">Optimal</span>
+          </div>
+        </div>
+
+        <div class="algo-card scroll-reveal" style="animation-delay: 0.2s">
+          <div class="algo-title">Minimax Lookahead</div>
+          <p class="algo-desc">Game-theoretic approach accounting for environmental variance and uncertainty.</p>
+          <div class="flex gap-2 flex-wrap">
+            <span class="complexity-badge">O(b^d)</span>
+            <span class="text-xs bg-amber-500/20 text-amber-400 px-2 py-1 rounded">Adaptive</span>
+          </div>
+        </div>
+
+        <div class="algo-card scroll-reveal" style="animation-delay: 0.3s">
+          <div class="algo-title">Alpha-Beta Pruning</div>
+          <p class="algo-desc">Optimized minimax with pruning for faster evaluation of game trees.</p>
+          <div class="flex gap-2 flex-wrap">
+            <span class="complexity-badge">O(b^(d/2))</span>
+            <span class="text-xs bg-blue-500/20 text-blue-400 px-2 py-1 rounded">Fast</span>
+          </div>
+        </div>
+
+        <div class="algo-card scroll-reveal" style="animation-delay: 0.4s">
+          <div class="algo-title">CSP Backtracking</div>
+          <p class="algo-desc">Constraint Satisfaction Problem solver with forward checking.</p>
+          <div class="flex gap-2 flex-wrap">
+            <span class="complexity-badge">O(n^m)</span>
+            <span class="text-xs bg-purple-500/20 text-purple-400 px-2 py-1 rounded">Precise</span>
+          </div>
+        </div>
+
+        <div class="algo-card scroll-reveal" style="animation-delay: 0.5s">
+          <div class="algo-title">Greedy Best-First</div>
+          <p class="algo-desc">Always picks the locally best option based on heuristic evaluation.</p>
+          <div class="flex gap-2 flex-wrap">
+            <span class="complexity-badge">O(n log n)</span>
+            <span class="text-xs bg-red-500/20 text-red-400 px-2 py-1 rounded">Fast</span>
+          </div>
+        </div>
+
+        <div class="algo-card scroll-reveal" style="animation-delay: 0.6s">
+          <div class="algo-title">Breadth-First Search</div>
+          <p class="algo-desc">Explores all nodes at current depth before moving deeper. Guaranteed shortest path.</p>
+          <div class="flex gap-2 flex-wrap">
+            <span class="complexity-badge">O(V+E)</span>
+            <span class="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded">Reliable</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="max-w-7xl mx-auto px-6 py-20">
+      <div class="text-center mb-16 scroll-reveal">
+        <span class="algo-badge">✨ ADVANCED FEATURES</span>
+        <h2 class="space-grotesk text-4xl font-bold mt-4 text-white">Comprehensive Mission Control</h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-12">
+        <div class="scroll-reveal" style="animation-delay: 0.1s">
+          <h3 class="text-2xl font-bold text-white mb-6">Real-Time Analytics</h3>
+          <ul class="feature-list">
+            <li>Live telemetry monitoring</li>
+            <li>Fuel and battery optimization</li>
+            <li>Payload capacity tracking</li>
+            <li>ETA calculation and updates</li>
+            <li>Cost analysis per mission</li>
+            <li>Performance metrics dashboard</li>
+          </ul>
+        </div>
+
+        <div class="scroll-reveal" style="animation-delay: 0.2s">
+          <h3 class="text-2xl font-bold text-white mb-6">Intelligent Risk Assessment</h3>
+          <ul class="feature-list">
+            <li>Bayesian network inference</li>
+            <li>Weather pattern analysis</li>
+            <li>Terrain risk evaluation</li>
+            <li>Equipment stress monitoring</li>
+            <li>Route safety scoring</li>
+            <li>Predictive warnings</li>
+          </ul>
+        </div>
+
+        <div class="scroll-reveal" style="animation-delay: 0.3s">
+          <h3 class="text-2xl font-bold text-white mb-6">Mission Planning</h3>
+          <ul class="feature-list">
+            <li>Multi-waypoint routing</li>
+            <li>Dynamic obstacle handling</li>
+            <li>Terrain adaptation</li>
+            <li>Mission preset templates</li>
+            <li>Custom task definition</li>
+            <li>Simulation playback</li>
+          </ul>
+        </div>
+
+        <div class="scroll-reveal" style="animation-delay: 0.4s">
+          <h3 class="text-2xl font-bold text-white mb-6">Grid Management</h3>
+          <ul class="feature-list">
+            <li>Interactive field editor</li>
+            <li>Terrain type painting</li>
+            <li>Obstacle placement</li>
+            <li>Grid reset utilities</li>
+            <li>Real-time visualization</li>
+            <li>Cell-by-cell control</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="max-w-4xl mx-auto px-6 py-20 text-center scroll-reveal">
+      <h2 class="space-grotesk text-4xl font-bold text-white mb-6">Ready to Optimize Your Farm?</h2>
+      <p class="text-gray-400 text-lg mb-8">
+        Launch the dashboard and start planning missions with our powerful algorithms.
+      </p>
+      <a href="/dashboard" class="btn-primary text-white px-8 py-4 rounded-lg font-bold text-lg inline-flex items-center gap-2 pulse">
+        <i data-lucide="rocket" class="w-5 h-5"></i>
+        Go to Dashboard
+      </a>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="max-w-7xl mx-auto px-6 text-center text-gray-400">
+      <p>AgroBot © 2024 | Autonomous Agricultural Intelligence Platform</p>
+      <p class="text-sm mt-2">Powered by advanced pathfinding algorithms and Bayesian risk inference</p>
+    </div>
+  </footer>
+
+  <script>
+    // Generate floating particles
+    function createParticles() {
+      const container = document.getElementById('particlesContainer');
+      for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 20 + 's';
+        particle.style.animationDuration = (15 + Math.random() * 25) + 's';
+        container.appendChild(particle);
+      }
+    }
+
+    // Scroll reveal animation
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -100px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.scroll-reveal').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Initialize
+    createParticles();
+    lucide.createIcons();
+  </script>
+</body>
+
+</html>

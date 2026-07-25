@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<html>
+  <head>
+    <title>Welcome to Web Application</title>
+    <style>
+body {
+  font-family:Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: blanchedalmond;
+  line-height: 1.6;
+}
+header,nav,main,section,article,aside,footer {
+  padding: 20px;
+  margin: 10px;
+}
+header {
+  background-color: rgb(255, 89, 0);
+  color: rgb(7, 7, 7);
+  text-align: center;
+}
+
+nav ul {
+ List-style: none;
+ padding: 0;
+ display: flex;
+ justify-content: space-around;
+}
+nav ul li {
+  display:inline-block;
+}
+nav ul li a{
+  color: #fff;
+  text-decoration: none;
+  font-weight: bold;
+}
+main {
+  display: flex;
+  flex-wrap:wrap
+}
+section {
+  flex: 3;
+}
+aside {
+  flex:1 ;
+  background-color: rgba(158, 100, 125, 0.2);
+  padding: 10px;
+  margin-left: 10px;
+}
+footer {
+  text-align: center;
+  padding: 10px;
+  background-color: black;
+  color:rgb(100, 125, 85);
+  margin-top: 10px;
+}
+nav ul li a:hover {
+  background-color: darkseagreen;
+  border-radius: 5px;
+  border: 5px solid lightgreen;
+  padding: 10px;
+  transition: 0.3s cubic-bezier(0.075, 0.82, 0.165, 1);
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+   <h1>My Wbesite Name</h1>
+   <nav>
+    <ul>
+      <li><a href="#home">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+   </nav>
+   
+    </header>
+    <main>
+<section>
+  <article>
+    <h2>What is HTML5? </h2>
+    <p><time datetime="2025-11-7">November 7, 2025</time></p>
+    <p>HTML5 is the latest version of Hypertext Markup Language. It introduces semantic elements that improve accessibility and structure.</p>
+    <figure>
+      <img src="./images/html logo.jpeg" alt="HTML% Logo" width="200" height="200">
+      <figcaption>An example image representing HTML5 structure.</figcaption>
+    </figure>
+  </article>
+  <article>
+    <h2>Why Use Semantic Tags?</h2>
+                <p>Semantic tags like <code>&lt;header&gt;</code>, <code>&lt;section&gt;</code>, and <code>&lt;footer&gt;</code> help organize content clearly and improve SEO.</p>
+  </article>
+  </section>
+  <aside>
+    <h2>Related topics</h2>
+    <ul>
+      <li><a href="#css">CSS3 Basics</a></li>
+      <li><a href="#javascript">Javascript Essentials</a></li>
+      <li><a href="#webaccessibility">Web accessibility</a></li>
+    </ul>
+  </aside>
+</section>
+
+    </main>
+    <footer>
+   &copy; 2025 Web Application. All rigths reserved.
+    </footer>
+</body>
+</html>

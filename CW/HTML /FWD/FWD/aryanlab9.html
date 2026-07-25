@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🇮🇳 Incredible India Odyssey</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --saffron: #FF9933;
+            --white: #FFFFFF;
+            --green: #138808;
+            --indigo: #4B0082;
+            --gold: #FFD700;
+            --glass: rgba(255,255,255,0.12);
+            --shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--saffron) 0%, #FF6B35 35%, var(--green) 70%, var(--indigo) 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: var(--white);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="a" cx="50%" cy="50%"><stop offset="0%" stop-color="rgba(255,255,255,0.1)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs><circle cx="20" cy="20" r="2" fill="url(%23a)"><animate attributeName="cy" values="20;80;20" dur="6s" repeatCount="indefinite"/></circle><circle cx="80" cy="80" r="1.5" fill="url(%23a)"><animate attributeName="cy" values="80;20;80" dur="8s" repeatCount="indefinite"/></circle></svg>');
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .container { max-width: 1300px; margin: 0 auto; position: relative; z-index: 2; }
+        
+        .header {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--glass);
+            border-radius: 32px;
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 3rem;
+            box-shadow: var(--shadow);
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--white), var(--gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 20px rgba(255,255,255,0.3);
+        }
+        
+        .tagline {
+            font-size: 1.3rem;
+            font-weight: 300;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-explore {
+            display: flex;
+            gap: 1.5rem;
+            margin: 3rem 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            padding: 1.5rem 2rem;
+            background: var(--glass);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50px;
+            color: var(--white);
+            font-size: 1.1rem;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 4px rgba(255,215,0,0.3);
+            transform: scale(1.02);
+        }
+        
+        .search-box::placeholder { color: rgba(255,255,255,0.7); }
+        
+        .season-filter {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--glass);
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .season-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: var(--white);
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            opacity: 0.8;
+        }
+        
+        .season-btn.active {
+            background: var(--gold);
+            color: var(--indigo);
+            opacity: 1;
+            transform: translateY(-2px);
+        }
+        
+        .insights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .insight-card {
+            background: var(--glass);
+            padding: 1.8rem;
+            border-radius: 24px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .insight-card:hover { transform: translateY(-8px); }
+        
+        .insight-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--gold), var(--white));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+        }
+        
+        .experiences-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .experience-card {
+            background: var(--glass);
+            border-radius: 28px;
+            overflow: hidden;
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .experience-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .experience-card:hover::before { opacity: 1; }
+        .experience-card:hover { transform: translateY(-15px) scale(1.02); }
+        
+        .exp-image {
+            height: 280px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .exp-image img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        
+        .experience-card:hover .exp-image img { transform: scale(1.12); }
+        
+        .exp-overlay {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 2rem;
+            color: white;
+        }
+        
+        .exp-content {
+            padding: 2rem;
+        }
+        
+        .exp-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .exp-location {
+            color: rgba(255,255,255,0.8);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .exp-highlights {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .highlight {
+            background: rgba(255,255,255,0.2);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .exp-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .price-badge {
+            background: linear-gradient(135deg, var(--saffron), var(--gold));
+            color: var(--indigo);
+            padding: 0.7rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .explore-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, var(--white), var(--gold));
+            color: var(--indigo);
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .explore-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(255,215,0,0.4);
+        }
+        
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2.8rem; }
+            .search-explore { flex-direction: column; }
+            .experiences-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🇮🇳 Incredible India Odyssey</h1>
+            <p class="tagline">Embark on an epic journey through India's diverse landscapes, ancient heritage, and vibrant cultures</p>
+        </div>
+        
+        <div class="search-explore">
+            <input type="text" class="search-box" id="searchInput" placeholder="🔍 Search adventures, cities, experiences...">
+            <div class="season-filter">
+                <button class="season-btn active" data-season="all">All Seasons</button>
+                <button class="season-btn" data-season="winter">❄️ Winter</button>
+                <button class="season-btn" data-season="summer">☀️ Summer</button>
+                <button class="season-btn" data-season="monsoon">🌧️ Monsoon</button>
+            </div>
+        </div>
+        
+        <div class="insights">
+            <div class="insight-card">
+                <span class="insight-number" id="totalExp">18</span>
+                <span>Experiences</span>
+            </div>
+            <div class="insight-card">
+                <span class="insight-number" id="heritageCount">6</span>
+                <span>Heritage</span>
+            </div>
+            <div class="insight-card">
+                <span class="insight-number" id="adventureCount">5</span>
+                <span>Adventure</span>
+            </div>
+            <div class="insight-card">
+                <span class="insight-number" id="budgetCount">12</span>
+                <span>Under ₹5K</span>
+            </div>
+        </div>
+        
+        <div class="experiences-grid" id="experiencesGrid"></div>
+    </div>
+
+    <script>
+        class IndiaOdyssey {
+            constructor() {
+                this.experiences = [
+                    {
+                        title: 'Ranthambore Safari',
+                        location: 'Ranthambore, Rajasthan',
+                        highlights: ['Tiger Safari', 'Wildlife', 'Jungle'],
+                        season: 'winter',
+                        price: 4800,
+                        image: 'https://images.unsplash.com/photo-1572169695944-b524786332e8?w=800',
+                        category: 'adventure',
+                        story: 'Spot Royal Bengal Tigers in their natural habitat during thrilling jeep safaris through Ranthambore National Park. Prime tiger territory with ancient ruins.'
+                    },
+                    {
+                        title: 'Spiti Valley Roadtrip',
+                        location: 'Spiti Valley, Himachal',
+                        highlights: ['High Altitude', 'Monasteries', 'Roadtrip'],
+                        season: 'summer',
+                        price: 7200,
+                        image: 'https://images.unsplash.com/photo-1606291297224-0fe5b95fc4bb?w=800',
+                        category: 'adventure',
+                        story: 'Remote Himalayan cold desert with ancient Buddhist monasteries, dramatic landscapes, and crystal clear skies. Key Monastery and Kaza highlights.'
+                    },
+                    {
+                        title: 'Hampi Ruins',
+                        location: 'Hampi, Karnataka',
+                        highlights: ['UNESCO Site', 'Vijayanagara', 'Boulders'],
+                        season: 'winter',
+                        price: 3200,
+                        image: 'https://images.unsplash.com/photo-1580130684518-6b3b4e9f3b34?w=800',
+                        category: 'heritage',
+                        story: 'UNESCO World Heritage Site showcasing Vijayanagara Empire ruins amidst surreal boulder landscape. Virupaksha Temple and Vittala complex must-visits.'
+                    },
+                    {
+                        title: 'Majuli Island',
+                        location: 'Majuli, Assam',
+                        highlights: ['River Island', 'Satras', 'Culture'],
+                        season: 'winter',
+                        price: 4100,
+                        image: 'https://images.unsplash.com/photo-1622535652565-8a5db598c931?w=800',
+                        category: 'heritage',
+                        story: "World's largest river island and Vaishnavite cultural center. Experience unique Assamese satras (monasteries) and mask-making traditions."
+                    },
+                    {
+                        title: 'Valley of Flowers',
+                        location: 'Uttarakhand',
+                        highlights: ['Alpine Meadows', 'Flowers', 'Trekking'],
+                        season: 'monsoon',
+                        price: 3900,
+                        image: 'https://images.unsplash.com/photo-1623783236568-9f4a42f7f8f7?w=800',
+                        category: 'adventure',
+                        story: 'UNESCO site bursting with rare Himalayan flowers during monsoon. Trek through alpine meadows with snow-capped peaks backdrop.'
+                    },
+                    {
+                        title: 'Chettinad Mansions',
+                        location: 'Karaikudi, Tamil Nadu',
+                        highlights: ['Architecture', 'Heritage', 'Cuisine'],
+                        season: 'winter',
+                        price: 2800,
+                        image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800',
+                        category: 'heritage',
+                        story: 'Magnificent 18th-century mansions showcasing Chettinad architecture with Italian marble, Burmese teak. Famous for fiery cuisine.'
+                    },
+                    {
+                        title: 'Dzukou Valley',
+                        location: 'Nagaland-Manipur',
+                        highlights: ['Lily Valley', 'Trekking', 'Northeast'],
+                        season: 'monsoon',
+                        price: 4500,
+                        image: 'https://images.unsplash.com/photo-1569871414133-184e1d20a3dc?w=800',
+                        category: 'adventure',
+                        story: 'Hidden gem of Northeast India with rolling hills covered in dzukou lilies during monsoon. Moderate trek with stunning panoramic views.'
+                    },
+                    {
+                        title: 'Khajuraho Temples',
+                        location: 'Madhya Pradesh',
+                        highlights: ['Erotic Sculptures', 'Chandela', 'UNESCO'],
+                        season: 'winter',
+                        price: 3500,
+                        image: 'https://images.unsplash.com/photo-1573592771259-65c805f673ef?w=800',
+                        category: 'heritage',
+                        story: 'UNESCO site famous for intricate erotic sculptures on Chandela dynasty temples. Masterpiece of Indian temple architecture.'
+                    },
+                    {
+                        title: 'Sundarbans Mangroves',
+                        location: 'West Bengal',
+                        highlights: ['Royal Bengal Tiger', 'Mangroves', 'Boat Safari'],
+                        season: 'winter',
+                        price: 5200,
+                        image: 'https://images.unsplash.com/photo-1551632811-561732d1e306?w=800',
+                        category: 'adventure',
+                        story: 'World\'s largest mangrove forest and UNESCO site. Boat safaris to spot Royal Bengal Tigers swimming between islands.'
+                    },
+                    {
+                        title: 'Gokarna Beaches',
+                        location: 'Karnataka',
+                        highlights: ['Pristine Beaches', 'Om Beach', 'Spiritual'],
+                        season: 'winter',
+                        price: 2600,
+                        image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800',
+                        category: 'adventure',
+                        story: "Goa alternative with cleaner beaches and spiritual vibe. Om Beach shaped like sacred Om symbol. Less crowded paradise."
+                    }
+                ];
+                this.filtered = [...this.experiences];
+                this.init();
+            }
+            
+            init() {
+                this.render();
+                this.updateInsights();
+                this.bindEvents();
+            }
+            
+            bindEvents() {
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    this.search(e.target.value.toLowerCase());
+                });
+                
+                document.querySelectorAll('.season-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelector('.season-btn.active').classList.remove('active');
+                        e.target.classList.add('active');
+                        this.filterSeason(e.target.dataset.season);
+                    });
+                });
+            }
+            
+            search(query) {
+                this.filtered = this.experiences.filter(exp => 
+                    exp.title.toLowerCase().includes(query) ||
+                    exp.location.toLowerCase().includes(query) ||
+                    exp.highlights.some(h => h.toLowerCase().includes(query))
+                );
+                this.render();
+                this.updateInsights();
+            }
+            
+            filterSeason(season) {
+                if (season === 'all') {
+                    this.filtered = [...this.experiences];
+                } else {
+                    this.filtered = this.experiences.filter(exp => exp.season === season);
+                }
+                this.render();
+                this.updateInsights();
+            }
+            
+            render() {
+                document.getElementById('experiencesGrid').innerHTML = this.filtered.map(exp => `
+                    <div class="experience-card">
+                        <div class="exp-image">
+                            <img src="${exp.image}" alt="${exp.title}" onerror="this.src='https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800'">
+                            <div class="exp-overlay">
+                                <div class="exp-title">${exp.title}</div>
+                                <div class="exp-location">${exp.location}</div>
+                            </div>
+                        </div>
+                        <div class="exp-content">
+                            <div class="exp-highlights">
+                                ${exp.highlights.map(h => `<span class="highlight">${h}</span>`).join('')}
+                            </div>
+                            <p style="color: rgba(255,255,255,0.9); line-height: 1.6; margin-bottom: 1.5rem;">${exp.story}</p>
+                            <div class="exp-meta">
+                                <div class="price-badge">₹${exp.price.toLocaleString()}</div>
+                                <div style="color: rgba(255,255,255,0.8);">⭐ 4.8</div>
+                            </div>
+                            <button class="explore-btn">✨ Explore Now</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            updateInsights() {
+                document.getElementById('totalExp').textContent = this.experiences.length;
+                document.getElementById('heritageCount').textContent = this.experiences.filter(e => e.category === 'heritage').length;
+                document.getElementById('adventureCount').textContent = this.experiences.filter(e => e.category === 'adventure').length;
+                document.getElementById('budgetCount').textContent = this.experiences.filter(e => e.price < 5000).length;
+            }
+        }
+        
+        const indiaOdyssey = new IndiaOdyssey();
+    </script>
+</body>
+</html>

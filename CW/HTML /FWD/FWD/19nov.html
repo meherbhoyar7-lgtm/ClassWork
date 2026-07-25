@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Elements By examples</title>
+    <style></style>
+</head>
+<body>
+    <div id="demo1"></div>
+    <p></p>
+    <div id="demo2"></div>
+    <p></p>
+    <div class="demo2"></div>
+
+    <script>
+        // Run after DOM is fully loaded
+       /* window.onload = function () {
+            document.getElementById("demo1").innerText =
+                "This is demo1 by (by id)";
+
+            const elements = document.getElementsByClassName("demo2");
+            elements[0].innerText = "This is demo2 by (by class name)";
+            elements[1].innerText = "This is another demo2 by (by class name)";
+
+            document.getElementsByTagName("p")[0].innerText =
+                "This is a paragraph by (by tag name)";
+            document.getElementsByTagName("p")[1].innerText =
+                "This is another paragraph by (by tag name)";
+        };*/
+        document.querySelector("#demo1").innerHTML ="this is demo1 by (by id)";
+        const elements = document.querySelectorAll(".demo2");
+        elements[0].innerHTML = "This is demo2 by (by class name)";
+        document.querySelectorAll("p")[0].innerHTML ="this is a paragraph by (by tag name)";
+        document.querySelectorAll("p")[1].innerHTML ="this is another paragraph by (tag name)";
+        elements[1].innerHTML = "This is another demo2 by (by class name) by using quesyrySelectorAll";
+    </script>
+</body>
+</html>

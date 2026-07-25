@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>
+Array Methods
+    </title>
+  </head>
+  <body>
+    <script>
+      let arr = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
+      //splice(start,deleteCount,[itme1,item2])
+      arr.splice(5,3)
+      document.write("Afer splice(5,3) : " + arr + "<br>");
+      arr.splice(5,0,20,21,22);
+      document.write("Afer splice(5,0,20,21,22) : " + arr + "<br>");
+      arr.splice(5,2,31,30,32);
+      document.write("Afer splice(5,2,31,30,32) : " + arr + "<br>");
+      //slice(start,end)
+      document.writeln("Original Array for slice : " + arr + "<br>");
+      let slicedArr1 = arr.slice(2,6)
+      document.writeln("Slicied array slice: " + slicedArr1 + "<br>");
+      let sliceArr2 = arr.slice(4);
+      document.write("Sliced array slice(4) : " + sliceArr2 + "<br>");
+      let sliceArr3 = arr.slice(-5);
+      document.write("Sliced array slice(-5) : " + sliceArr3 + "<br>");
+      //map()
+      let mappedArr = arr.map(x => x * 2);
+      document.write("Mapped array (each element * 2) : " + mappedArr + "<br>");
+      function square(x) 
+      {
+        return x * x ;
+      }
+      let squaredArr = arr.map(square);
+      document.write("Mapped array using square function : " + squaredArr + "<br>");
+      //filter()
+      let filteredArr = arr.filter( x => x % 2 === 0);
+      document.write("Filtered array ( even number's): " + filteredArr + "<br>");
+      function isGreaterThanTen(x)
+      {
+        return x > 10 ;
+      }
+      let greaterThanTenArr = arr.filter(isGreaterThanTen);
+      document.write("Filtered array (element > 20) : " + greaterThanTenArr + "<br>");
+      //reduce((accumulator , currentvalue) => {function body} , initialvalue)
+      let sum = arr.reduce((accumulator, currentValue ) => accumulator + currentValue, 0);
+      document.write("Sum of all documents using reduce : " + sum + "<br>");
+      function multiply(accumulator , currentValue)
+      {
+        return accumulator * currentValue;
+      }
+      let product = arr.reduce(multiply, 1);
+      document.write("Product of all elements using reduce : " + product + "<br>");
+      //find()
+      let foundElement = arr.find( x => 10);
+      document.write("First element greater than 10 using find: " + foundelement + "<br>");
+      function isDivisiblebySeven(x)
+      {
+        return x % 7 === 0 ;
+      }
+      let foundDivisibleBySeven = arr.find(isDivisiblebySeven);
+      document.write("irst element divisible by 7 using find : " + foundDivisibleBySeven + "<br>");
+      //forEach()
+      document.write("Elements of the array using forEach: ");
+      arr.forEach( x => {
+      document.write(x + " ");
+       });
+       document.write("<br>");
+       //strings
+       document.writeln("<br><h1>String Methods:</h1><br>");
+       //creating the strings using literals
+       let str = " hello, ksagdyaewbdab nhfyag";
+       document.write("original String :" + str + "<br>");
+       let str1 = " jshfhsnvsjh. ueujerfjeunv uwefmj ";
+       document.write("Another String :" + str1 + "<br>");
+       //string using interpolation
+       let name = "alice";
+       let greetings = 'hello, $(name)'
+    </script>
+  </body>
+</html>

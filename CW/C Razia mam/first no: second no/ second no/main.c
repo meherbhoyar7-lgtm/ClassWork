@@ -1,0 +1,11 @@
+#include<stdio.h>
+int main()
+{
+    float a,b,c;
+    printf("enter values");
+    scanf("%f%f",&a,&b);
+    c=a/b;
+    printf("quotient=%f",c);
+    return 0;
+    
+}

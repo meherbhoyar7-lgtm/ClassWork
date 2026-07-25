@@ -1,0 +1,7 @@
+h2{
+  color: aqua;
+  background-color: aliceblue;
+  text-decoration: dashed;
+  border-color: green;
+  letter-spacing: 25px;
+}

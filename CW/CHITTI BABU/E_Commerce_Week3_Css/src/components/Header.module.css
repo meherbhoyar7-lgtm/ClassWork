@@ -1,0 +1,15 @@
+.header {
+  display : flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: 20vh;
+  padding: 20px;
+  font-size: 22px;
+  font-weight: bold;
+  text-shadow: 0 0 3px orange;
+}
+
+.logo {
+  height: 15vh;
+  margin-right : 20px;
+}

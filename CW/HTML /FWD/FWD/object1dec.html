@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Object Concept</title>
+    </head>
+    <body>
+        <Script>
+            //creating an object using object literal syntax
+            const person={
+                name:"Alice",
+                age:30,
+                greet:function (){
+                    document.writeln("Hello,My name is "+this.name);
+                }
+            };
+            //Accessing object properties 
+            document.writeln("person.name=".person.name); //output : Alice
+             document.writeln("<br>");
+              document.writeln("person['name']=",person['age']);
+            document.writeln("<br>");
+             document.writeln(person.age);  //output:30
+             document.writeln("<br>");
+             document.writeln("person['age']=".person['age']);
+            
+            //calling a method of the object
+            person.greet();  //output:Hello,my name is Alice
+            person['gree']();      //output:Hello, My name is Alice
+            
+            //Adding a new property to the object 
+            person.city="New York";
+            document.writeln("<br>");
+            document.writeln("person.city=",person.city);  //output: New York
+            console.log(person.city);  //Output:New York
+
+            document.writeln("<br>");
+            for (let key in person){
+                document.writeln(key+":"+person[key]);
+                document.writeln("<br>")
+            }
+
+
+            //Deleting a property from the object
+            delete person.age;
+            console.log(person.age);   //Output:undefined
+
+        </Script>
+    </body>
+</html>

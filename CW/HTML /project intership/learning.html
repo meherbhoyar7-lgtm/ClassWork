@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internship Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background-color: #e3cddc;
+      color: #0c0b0b;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+    }
+
+    .sidebar {
+      width: 220px;
+      background-color: #09ebeb;
+      color: #412304;
+      padding: 20px;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 30px;
+    }
+
+    .sidebar nav label,
+    .sidebar nav a {
+      display: block;
+      color: #110e0e;
+      text-decoration: none;
+      margin: 10px 0;
+      padding: 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    input[type="radio"] {
+      display: none;
+    }
+
+    input[type="radio"]:checked + label {
+      background-color: #354f52;
+      color: #fff;
+    }
+
+    .main {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .topbar input {
+      width: 60%;
+      padding: 8px;
+      border: 1px solid #0d0b0b;
+      border-radius: 4px;
+    }
+
+    .user {
+      font-weight: bold;
+    }
+
+    .widgets,
+    .learning-content {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    #dashboard:checked ~ .container .main .widgets {
+      display: grid;
+    }
+
+    #learning:checked ~ .container .main .learning-content {
+      display: grid;
+    }
+
+    .widget {
+      background-color: #09b5ea;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .widget h4 {
+      margin-bottom: 10px;
+    }
+
+    .circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background-color: #05b42b;
+      color: #110d0d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-top: 10px;
+    }
+
+    .widget ul {
+      list-style: none;
+    }
+
+    .widget ul li {
+      margin: 5px 0;
+    }
+
+    .widget button {
+      padding: 8px 12px;
+      background-color: #7705dc;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .widget blockquote {
+      font-style: italic;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <!-- Radio buttons for section toggle -->
+  <input type="radio" name="section" id="dashboard" checked>
+  <input type="radio" name="section" id="learning">
+
+  <div class="container">
+    <aside class="sidebar">
+      <h2>InternSphere</h2>
+      <nav>
+        <label for="dashboard">Dashboard</label>
+        <label for="learning">Learning</label>
+        <a href="#">My Tasks</a>
+        <a href="#">Feedback</a>
+        <a href="#">Time Logs</a>
+        <a href="#">Messages</a>
+        <a href="#">Certificates</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <input type="text" placeholder="Search..." />
+        <div class="user">
+          <span>👤 Intern</span>
+        </div>
+      </header>
+
+      <!-- Dashboard Widgets -->
+      <section class="widgets">
+        <div class="widget welcome">
+          <h3>Welcome back, Intern 👋</h3>
+          <p>You're doing great! Keep it up.</p>
+        </div>
+
+        <div class="widget progress">
+          <h4>Internship Progress</h4>
+          <div class="circle">75%</div>
+        </div>
+
+        <div class="widget tasks">
+          <h4>Assigned Tasks</h4>
+          <ul>
+            <li>✅ Complete onboarding</li>
+            <li>🕒 Submit weekly report</li>
+            <li>🔒 Final presentation prep</li>
+          </ul>
+        </div>
+
+        <div class="widget meetings">
+          <h4>Upcoming Meetings</h4>
+          <p>📅 Mentor Sync – Nov 12, 10:00 AM</p>
+          <button>Join</button>
+        </div>
+
+        <div class="widget feedback">
+          <h4>Latest Feedback</h4>
+          <blockquote>"Great initiative on the last project!"</blockquote>
+        </div>
+      </section>
+
+      <!-- Enhanced Learning Section -->
+      <section class="learning-content">
+        <div class="widget">
+          <h4>Learning Resources</h4>
+          <ul>
+            <li>📘 Introduction to HTML</li>
+            <li>📗 CSS Basics</li>
+            <li>📙 JavaScript Fundamentals</li>
+            <li>📕 React for Beginners</li>
+          </ul>
+          <button>Explore More</button>
+        </div>
+
+        <div class="widget">
+          <h4>Practice Challenges</h4>
+          <ul>
+            <li>🧩 Build a responsive navbar</li>
+            <li>🧪 Style a login form with CSS</li>
+            <li>🧠 Create a JavaScript quiz app</li>
+            <li>🎯 Make a portfolio page</li>
+          </ul>
+          <button>Try Now</button>
+        </div>
+
+        <div class="widget">
+          <h4>Video Tutorials</h4>
+          <ul>
+            <li>▶️ HTML Crash Course</li>
+            <li>▶️ CSS Flexbox & Grid</li>
+            <li>▶️ JavaScript DOM Manipulation</li>
+            <li>▶️ React Hooks Explained</li>
+          </ul>
+          <button>Watch Videos</button>
+        </div>
+
+        <div class="widget">
+          <h4>Career Boosters</h4>
+          <ul>
+            <li>💼 Resume Writing for Developers</li>
+            <li>🗣️ How to Ace Tech Interviews</li>
+            <li>📈 Building LinkedIn Presence</li>
+            <li>🧭 Choosing Your Tech Path</li>
+          </ul>
+          <button>Learn More</button>
+        </div>
+
+        <div class="widget">
+          <h4>Daily Motivation</h4>
+          <blockquote>"Every expert was once a beginner. Keep coding!"</blockquote>
+          <blockquote>"Consistency beats intensity. One step at a time."</blockquote>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
